@@ -1,0 +1,36 @@
+{
+ "record_id": "X0002",
+ "source": "europepmc",
+ "raw_path": "raw/X0002/europepmc.json",
+ "raw_sha256": "1dffe18223553fdbb519f965456c6033f5e8ece7a9fc66d3fd6535531279e766",
+ "classification": "OK",
+ "identity": {
+  "matched_by": "doi",
+  "title_similarity": null
+ },
+ "fields": {
+  "title": {
+   "value": "Second fixture title &amp; entity",
+   "pointer": "$.title",
+   "transforms": []
+  },
+  "abstract": {
+   "value": "Filler text from an index & a x < y \"quoted\" part.",
+   "pointer": "$.abstract",
+   "transforms": [
+    "parse_jats",
+    "whitespace_collapsed"
+   ]
+  },
+  "year": {
+   "value": 2022,
+   "pointer": "$.year",
+   "transforms": []
+  },
+  "venue": {
+   "value": "Fixture Trans.",
+   "pointer": "$.venue",
+   "transforms": []
+  }
+ }
+}

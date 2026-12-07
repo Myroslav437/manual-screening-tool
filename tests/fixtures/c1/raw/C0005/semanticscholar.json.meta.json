@@ -1,0 +1,14 @@
+{
+ "url": "https://api.semanticscholar.org/graph/v1/paper/batch",
+ "final_url": "https://api.semanticscholar.org/graph/v1/paper/batch",
+ "http_status": 200,
+ "headers": {
+  "content-type": "application/json; charset=utf-8",
+  "x-amzn-waf-action": null,
+  "cf-mitigated": null,
+  "retry-after": null
+ },
+ "fetched_at": "2026-12-04T00:00:00Z",
+ "sha256": "f64e5e83db418055e9fb20887d3490030ff9caaec664d14d722d17de6a56917c",
+ "classification": "OK"
+}

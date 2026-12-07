@@ -1,0 +1,20 @@
+{
+ "record_id": "X0006",
+ "source": "europepmc",
+ "raw_path": "raw/X0006/europepmc.json",
+ "raw_sha256": "c04141b8d5b48af3db3c81c4a6d13ef9b951d996d6fa1f03d9a4e09ede1f29d4",
+ "classification": "OK",
+ "identity": {
+  "matched_by": "title_search",
+  "title_similarity": 0.99
+ },
+ "fields": {
+  "title": {
+   "value": "Rejected title filler",
+   "pointer": "$.title",
+   "transforms": []
+  }
+ },
+ "rejected": true,
+ "reject_reason": "first_author"
+}

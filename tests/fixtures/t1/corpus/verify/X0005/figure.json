@@ -1,0 +1,13 @@
+{
+ "record_id": "X0005",
+ "round": 1,
+ "verifier": "VF-b1-r1",
+ "items": [
+  {
+   "field": "figure",
+   "status": "VERIFIED_PUBLISHER",
+   "text_sha256": "bf3e04fbbfed52334a82ed8988cd2414cb1cedc164981997812ab2a3e0d35224",
+   "evidence": "EVIDENCE-TOKEN-T1 (synthetic; must never reach corpus.json)"
+  }
+ ]
+}

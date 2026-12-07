@@ -1,0 +1,45 @@
+{
+ "id": "https://openalex.org/W1",
+ "doi": "https://doi.org/10.5555/c1.0003",
+ "title": "OpenAlex fixture  title",
+ "publication_year": 2021,
+ "abstract_inverted_index": {
+  "Inverted": [
+   0
+  ],
+  "index": [
+   1,
+   4
+  ],
+  "fixture": [
+   2
+  ],
+  "text": [
+   3
+  ],
+  "&amp;": [
+   5
+  ],
+  "end.": [
+   6
+  ]
+ },
+ "authorships": [
+  {
+   "raw_author_name": "Lin Example",
+   "author": {
+    "display_name": "L. Example"
+   }
+  },
+  {
+   "author": {
+    "display_name": "Mira van Probe"
+   }
+  }
+ ],
+ "primary_location": {
+  "source": {
+   "display_name": "Open Fixture Proceedings"
+  }
+ }
+}

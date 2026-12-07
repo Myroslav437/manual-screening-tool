@@ -1,0 +1,35 @@
+{
+ "url": "https://zenodo.org/api/records/22520814",
+ "final_url": "https://zenodo.org/api/records/22520815",
+ "http_status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-amzn-waf-action": null,
+  "cf-mitigated": null,
+  "retry-after": "46"
+ },
+ "fetched_at": "2026-12-04T12:19:00Z",
+ "sha256": "d72828268a78f7f10ef581933b4b994af899f05a6397d7349c293ed73bd6b31b",
+ "classification": "OK",
+ "record_id": "R0394",
+ "source": "zenodo",
+ "method": "GET",
+ "accept": "application/json",
+ "request_sha256": null,
+ "user_agent": "dva-sota-screening/1.0",
+ "bytes": 6469,
+ "redirect_chain": [
+  {
+   "url": "https://zenodo.org/api/records/22520814",
+   "status": 302,
+   "error": null
+  },
+  {
+   "url": "https://zenodo.org/api/records/22520815",
+   "status": 200,
+   "error": null
+  }
+ ],
+ "meta_refresh": null,
+ "error": null
+}

@@ -1,0 +1,16 @@
+{
+ "source_url": "https://repository.example.org/t0009.pdf",
+ "source_version": null,
+ "page": 2,
+ "dpi": 130,
+ "caption_bbox": [
+  72.0,
+  420.0,
+  540.0,
+  452.5
+ ],
+ "caption": null,
+ "pdf_sha256": "07c72e00d304b52b0b05d9a86139235ae464bf715bb291caa8ef73d8cdd48e9a",
+ "pymupdf_version": "1.28.2",
+ "png_sha256": "8f01ed843715f71c9c0c159eb8c426ae944f0bd9822706c17cd63b7e37ceb4a9"
+}

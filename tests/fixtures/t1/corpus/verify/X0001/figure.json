@@ -1,0 +1,19 @@
+{
+ "record_id": "X0001",
+ "round": 1,
+ "verifier": "VF-b1-r1",
+ "items": [
+  {
+   "field": "figure",
+   "status": "VERIFIED_PUBLISHER",
+   "text_sha256": "e0ba9bcf16817d4449a782449ba91e5e3795d977fcb119bca4fd73a2080a3ad1",
+   "evidence": "EVIDENCE-TOKEN-T1 (synthetic; must never reach corpus.json)"
+  },
+  {
+   "field": "links",
+   "status": "VERIFIED_PUBLISHER",
+   "text_sha256": "b9fcf28f42ee39dac72ac1a54cb0984d4215e6a2919904b877210ce40b6d0a9e",
+   "evidence": "EVIDENCE-TOKEN-T1 (synthetic; must never reach corpus.json)"
+  }
+ ]
+}

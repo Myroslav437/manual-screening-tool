@@ -1,0 +1,43 @@
+{
+ "record_id": "C0002",
+ "round": 1,
+ "verifier": "VT-c1-C0002",
+ "items": [
+  {
+   "field": "title",
+   "status": "VERIFIED_INDEX",
+   "text_sha256": "c2e377029824effd978d12cab09f50557944bc3d29dbe008e9a9029e993d1315",
+   "evidence": "fresh fetch sha256 match; display text contained"
+  },
+  {
+   "field": "abstract",
+   "status": "VERIFIED_INDEX",
+   "text_sha256": "d7d83098e5a525b00a07753d15dde215cf5928a3a8771f75b3b4e0e28eab459b",
+   "evidence": "contained in fresh fetch"
+  },
+  {
+   "field": "authors",
+   "status": "VERIFIED_INDEX",
+   "text_sha256": "d80d9c6339d3800bdd33da29d42ebb904577eea07cb8f24aa5469371aab95d9d",
+   "evidence": "fresh fetch sha256 match; display text contained"
+  },
+  {
+   "field": "year",
+   "status": "VERIFIED_INDEX",
+   "text_sha256": "b1ab1e892617f210425f658cf1d361b5489028c8771b56d845fe1c62c1fbc8b0",
+   "evidence": "fresh fetch sha256 match; display text contained"
+  },
+  {
+   "field": "venue",
+   "status": "VERIFIED_INDEX",
+   "text_sha256": "4a500599232a5aefba1068dbdf8316f5ab35d46274eafcdbfabb823656ce80a3",
+   "evidence": "fresh fetch sha256 match; display text contained"
+  },
+  {
+   "field": "doi",
+   "status": "VERIFIED_INDEX",
+   "text_sha256": "49271c539a31cf175a0733b0b932fee39f554e60757ffe403dd6bbe11a303358",
+   "evidence": "fresh fetch sha256 match; display text contained"
+  }
+ ]
+}

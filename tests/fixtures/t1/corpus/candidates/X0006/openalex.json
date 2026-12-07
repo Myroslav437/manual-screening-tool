@@ -1,0 +1,26 @@
+{
+ "record_id": "X0006",
+ "source": "openalex",
+ "raw_path": "corpus/raw/X0006/openalex.json",
+ "raw_sha256": "182ee28592cf75614c5609c2278e040776d00bd8a405ba951f87f505eb28c127",
+ "classification": "OK",
+ "identity": {
+  "matched_by": "doi",
+  "title_similarity": null
+ },
+ "fields": {
+  "abstract": {
+   "value": "OpenAlex filler six.",
+   "pointer": "$.abstract",
+   "transforms": [
+    "parse_jats",
+    "whitespace_collapsed"
+   ]
+  },
+  "title": {
+   "value": "Sixth fixture title",
+   "pointer": "$.title",
+   "transforms": []
+  }
+ }
+}

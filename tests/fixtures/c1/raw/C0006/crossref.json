@@ -1,0 +1,10 @@
+{
+ "status": "ok",
+ "message-type": "work",
+ "message": {
+  "DOI": "10.5555/c1.0006",
+  "title": [
+   "File-only fixture record title"
+  ]
+ }
+}

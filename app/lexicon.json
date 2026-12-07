@@ -1,0 +1,26 @@
+{
+  "about": "Search-query blocks A-D of the review protocol and Milad's question wording. Matching: whole words, case-insensitive, longest match wins. A trailing * matches any further word characters; a space matches any run of whitespace. One neutral style for every match.",
+  "legend": "Bold = search-query and protocol terms. A missing term is not evidence either way.",
+  "groups": [
+    {
+      "name": "Block A",
+      "terms": ["visual analytics", "interactive visualization", "visualization system", "visual exploration"]
+    },
+    {
+      "name": "Block B",
+      "terms": ["explainab*", "interpretab*", "attribution", "saliency", "SHAP", "feature importance", "explanation*"]
+    },
+    {
+      "name": "Block C",
+      "terms": ["time series", "time-series", "temporal", "sequential", "multivariate", "sensor*", "electronic health record*", "multimodal", "multi-modal"]
+    },
+    {
+      "name": "Block D",
+      "terms": ["deep learning", "neural network*", "recurrent", "LSTM", "transformer", "machine learning"]
+    },
+    {
+      "name": "Milad's wording",
+      "terms": ["counterfactual*", "interactive", "dashboard", "user study", "expert case study", "case study", "user interface", "interactive tool", "EHR", "event log*", "forecasting"]
+    }
+  ]
+}

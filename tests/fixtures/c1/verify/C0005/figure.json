@@ -1,0 +1,13 @@
+{
+ "record_id": "C0005",
+ "round": 1,
+ "verifier": "VF-c1-C0005",
+ "items": [
+  {
+   "field": "links",
+   "status": "VERIFIED_PUBLISHER",
+   "text_sha256": "3514218cdb96034da5f76b3865ab6f42eb2fbe409d8d86b716c60d92aefc47cd",
+   "evidence": "doi handle API answered; URL list hashed"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
+ "final_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
+ "http_status": 200,
+ "headers": {
+  "content-type": "application/json; charset=utf-8",
+  "x-amzn-waf-action": null,
+  "cf-mitigated": null,
+  "retry-after": null
+ },
+ "fetched_at": "2026-12-04T00:00:00Z",
+ "sha256": "e864da6e768047b82650064f48fc1da7e2f0d4ab403994ec12376d4fb8616824",
+ "classification": "OK"
+}

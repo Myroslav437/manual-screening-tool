@@ -1,0 +1,26 @@
+{
+ "record_id": "X0005",
+ "source": "openalex",
+ "raw_path": "corpus/raw/X0005/openalex.json",
+ "raw_sha256": "d30e8ac28e527c53cefa89ac0067628c759eb8e6eb0a379527b06c885200cae6",
+ "classification": "OK",
+ "identity": {
+  "matched_by": "doi",
+  "title_similarity": null
+ },
+ "fields": {
+  "abstract": {
+   "value": "OpenAlex filler abstract five.",
+   "pointer": "$.abstract",
+   "transforms": [
+    "parse_jats",
+    "whitespace_collapsed"
+   ]
+  },
+  "venue": {
+   "value": "arXiv (Cornell University)",
+   "pointer": "$.venue",
+   "transforms": []
+  }
+ }
+}

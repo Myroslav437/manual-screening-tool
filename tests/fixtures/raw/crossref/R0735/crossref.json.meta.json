@@ -1,0 +1,30 @@
+{
+ "url": "https://api.crossref.org/works/10.3390/analytics4010007",
+ "final_url": "https://api.crossref.org/works/10.3390/analytics4010007",
+ "http_status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-amzn-waf-action": null,
+  "cf-mitigated": null,
+  "retry-after": null
+ },
+ "fetched_at": "2026-12-04T12:12:33Z",
+ "sha256": "64d80014fa5363bf1032e24625b14529e62ab619d2576cb342138f36f743f454",
+ "classification": "OK",
+ "record_id": "R0735",
+ "source": "crossref",
+ "method": "GET",
+ "accept": "application/json",
+ "request_sha256": null,
+ "user_agent": "dva-sota-screening/1.0",
+ "bytes": 47288,
+ "redirect_chain": [
+  {
+   "url": "https://api.crossref.org/works/10.3390/analytics4010007",
+   "status": 200,
+   "error": null
+  }
+ ],
+ "meta_refresh": null,
+ "error": null
+}

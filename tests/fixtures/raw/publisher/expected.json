@@ -1,0 +1,75 @@
+{
+ "R1171/publisher.html": {
+  "classification": "OK",
+  "fields": [
+   "abstract",
+   "arxiv_id",
+   "authors",
+   "landing_url",
+   "oa_pdf_urls",
+   "title",
+   "year"
+  ],
+  "rejected": false,
+  "sha256": {
+   "title": "fc156022e2ce43adc6f532b9272e0cafa392c2b27c7955ff02aaf8ee0ff522b8",
+   "abstract": "9c2d745b15212b0a073de52fadab3151f8aada7cd798529ed391ca110576f90e",
+   "authors": "738083df089a6459dab3c83664cfd8f20563f5fcfdd4e3b8414aeb2a1be1dcb9"
+  }
+ },
+ "R0440/publisher.html": {
+  "classification": "OK",
+  "fields": [
+   "abstract",
+   "authors",
+   "landing_url",
+   "title",
+   "year"
+  ],
+  "rejected": false,
+  "sha256": {
+   "title": "dc69e052e8e117f93a1920bbf8144c2ecfbada1d3101361510de9cc51d716dbe",
+   "abstract": "aa1bafbf8a7f483939ed121e60cbb9368ebac1ac78fe381f2b53fe8d482a0546",
+   "authors": "0034a499bc334f0f4166da414e488b7d41b58c4c908b66ce9f09f0e8ac062f7a"
+  }
+ },
+ "R0005/publisher.html": {
+  "classification": "BLOCKED",
+  "fields": [
+   "landing_url"
+  ],
+  "rejected": false,
+  "page": "challenge",
+  "sha256": {}
+ },
+ "R0599/publisher.html": {
+  "classification": "BLOCKED",
+  "fields": [
+   "landing_url"
+  ],
+  "rejected": false,
+  "sha256": {}
+ },
+ "R0663/repository.html": {
+  "classification": "OK",
+  "fields": [
+   "abstract",
+   "issn",
+   "landing_url",
+   "title",
+   "venue",
+   "year"
+  ],
+  "rejected": false,
+  "reference": {
+   "title": "Learning Disease Progression Models That Capture Health Disparities",
+   "year": 2025,
+   "first_family": "Chiang",
+   "first_family_source": "datacite"
+  },
+  "sha256": {
+   "title": "2087ae560ccd63e487124310f88ea7a4525c6d19195299410036367c34ab14b0",
+   "abstract": "aa16fdfd590c3e8ceea74a9799b9b42acb10a455aa9637fc91e180fa13aaf0cf"
+  }
+ }
+}

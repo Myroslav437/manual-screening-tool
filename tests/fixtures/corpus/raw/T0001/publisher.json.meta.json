@@ -1,0 +1,14 @@
+{
+ "url": "https://publisher.example.org/article/10.5555/fixture.t0001",
+ "final_url": "https://publisher.example.org/article/10.5555/fixture.t0001",
+ "http_status": 200,
+ "headers": {
+  "content-type": "application/json; charset=utf-8",
+  "x-amzn-waf-action": null,
+  "cf-mitigated": null,
+  "retry-after": null
+ },
+ "fetched_at": "2026-12-04T00:00:00Z",
+ "sha256": "c51f6e6dcd6c62e1bc6b50a68a9b26c6d71884f880debb4c8470f192e88e2918",
+ "classification": "OK"
+}

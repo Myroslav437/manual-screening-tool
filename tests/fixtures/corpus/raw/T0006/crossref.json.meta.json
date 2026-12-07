@@ -1,0 +1,14 @@
+{
+ "url": "https://api.crossref.org/works/10.5555/fixture.t0006",
+ "final_url": "https://api.crossref.org/works/10.5555/fixture.t0006",
+ "http_status": 200,
+ "headers": {
+  "content-type": "application/json; charset=utf-8",
+  "x-amzn-waf-action": null,
+  "cf-mitigated": null,
+  "retry-after": null
+ },
+ "fetched_at": "2026-12-04T00:00:00Z",
+ "sha256": "b175a0a4ef8d5e13c3fa11aaf0aee6ff089f65cdbccff82cfe1f462d7f1594d3",
+ "classification": "OK"
+}

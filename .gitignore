@@ -1,0 +1,8 @@
+# Review data stays local: corpus, decisions and exported workbooks are not part of the tool.
+.venv/
+__pycache__/
+*.pyc
+/corpus/
+/state/
+/output/
+/notes/

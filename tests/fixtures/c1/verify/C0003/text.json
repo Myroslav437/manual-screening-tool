@@ -1,0 +1,37 @@
+{
+ "record_id": "C0003",
+ "round": 1,
+ "verifier": "VT-c1-C0003",
+ "items": [
+  {
+   "field": "title",
+   "status": "SINGLE_SOURCE",
+   "text_sha256": "f4e6e985001a03638e4d12cb1d9eb8ca01c3cb14f693d2c7cfe1fb8465897486",
+   "evidence": "fresh fetch sha256 match; display text contained"
+  },
+  {
+   "field": "abstract",
+   "status": "VERIFIED_INDEX",
+   "text_sha256": "bfe04536ae63278410c4345c7e051ade9e83699b1d178372d0450efb24db4136",
+   "evidence": "fresh fetch sha256 match; display text contained"
+  },
+  {
+   "field": "authors",
+   "status": "VERIFIED_INDEX",
+   "text_sha256": "7a23650600842c71d29b326f62f91a64cd67eea6a33359b3dfc512e6d2dbb943",
+   "evidence": "fresh fetch sha256 match; display text contained"
+  },
+  {
+   "field": "year",
+   "status": "VERIFIED_INDEX",
+   "text_sha256": "1bea20e1df19b12013976de2b5e0e3d1fb4ba088b59fe53642c324298b21ffd9",
+   "evidence": "fresh fetch sha256 match; display text contained"
+  },
+  {
+   "field": "doi",
+   "status": "VERIFIED_INDEX",
+   "text_sha256": "4c95472e504eeb366e82ebfc49479ff01725397f3f7054e4561476f111f823f6",
+   "evidence": "fresh fetch sha256 match; display text contained"
+  }
+ ]
+}

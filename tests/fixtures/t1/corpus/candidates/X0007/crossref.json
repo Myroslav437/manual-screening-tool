@@ -1,0 +1,18 @@
+{
+ "record_id": "X0007",
+ "source": "crossref",
+ "raw_path": "raw/X0007/crossref.json",
+ "raw_sha256": null,
+ "classification": "OK",
+ "identity": {
+  "matched_by": "doi",
+  "title_similarity": null
+ },
+ "fields": {
+  "abstract": {
+   "value": "Ghost filler.",
+   "pointer": "$.abstract",
+   "transforms": []
+  }
+ }
+}

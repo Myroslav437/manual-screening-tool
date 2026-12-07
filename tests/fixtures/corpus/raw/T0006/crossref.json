@@ -1,0 +1,57 @@
+{
+ "title": "Fixture <b>markup</b> & \"straight\" and “curly” quotes with $\\alpha < \\beta$ in a title",
+ "abstract": "Literal markup must stay text: <script>alert(1)</script>, <i>not italic</i> and &amp; as typed. Comparisons x < y && y > z, the ampersand in R&D, 'single' and \"double\" quotes, ‘curly single’ and “curly double” quotes. TeX survives verbatim: $\\mathcal{O}(n^2)$, $\\sum_{i=1}^{N} \\phi_i$ and \\textbf{bold}. Dashes – en and — em, a non-breaking space, and the lexicon terms saliency and time series.\n\nSecond paragraph: interactive visualization with an LSTM on sensor data, 5 % < 10 % & so on.",
+ "authors": [
+  {
+   "family": "Šimić",
+   "given": "Ivo"
+  },
+  {
+   "family": "Østergaard",
+   "given": "Lene"
+  },
+  {
+   "family": "Kovalenko",
+   "given": "Oksana"
+  },
+  {
+   "family": "O'Neil",
+   "given": "Pat"
+  },
+  {
+   "family": "van der Berg",
+   "given": "Jan"
+  },
+  {
+   "family": "Müller-Lüdenscheidt",
+   "given": "Jörg"
+  },
+  {
+   "family": "Placeholder",
+   "given": "A."
+  },
+  {
+   "family": "Placeholder",
+   "given": "B."
+  },
+  {
+   "family": "Placeholder",
+   "given": "C."
+  },
+  {
+   "family": "Placeholder",
+   "given": "D."
+  },
+  {
+   "family": "Placeholder",
+   "given": "E."
+  },
+  {
+   "family": "Placeholder",
+   "given": "F."
+  }
+ ],
+ "year": 2025,
+ "venue": "Proceedings of <Fixture> & Co",
+ "doi": "10.5555/fixture.t0006"
+}

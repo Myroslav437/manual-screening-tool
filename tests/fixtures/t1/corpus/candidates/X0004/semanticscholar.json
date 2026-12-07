@@ -1,0 +1,23 @@
+{
+ "record_id": "X0004",
+ "source": "semanticscholar",
+ "raw_path": "raw/X0004/semanticscholar.json",
+ "raw_sha256": "55ebd4ab67ce862f441394c18b4d75c290efa0f60914c633567da3fbc9f79dd4",
+ "classification": "OK",
+ "identity": {
+  "matched_by": "title_search",
+  "title_similarity": 0.97
+ },
+ "fields": {
+  "title": {
+   "value": "Fourth fixture title",
+   "pointer": "$.title",
+   "transforms": []
+  },
+  "year": {
+   "value": 2020,
+   "pointer": "$.year",
+   "transforms": []
+  }
+ }
+}

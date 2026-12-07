@@ -1,0 +1,17 @@
+{
+ "title": "Fixture record ten: arXiv-only preprint",
+ "abstract": "Synthetic words: counterfactuals, saliency, attribution, temporal, sequential and forecasting. Electronic health records, EHR and event logs are listed here as lexicon probes only. Machine learning, deep learning and transformer appear in this artificial sentence. Neutral filler without lexicon terms keeps the paragraph long enough for layout checks.",
+ "authors": [
+  {
+   "family": "Testerson",
+   "given": "Ada"
+  },
+  {
+   "family": "Kowalczyk",
+   "given": "Zofia"
+  }
+ ],
+ "year": 2025,
+ "venue": "arXiv",
+ "doi": "10.48550/arXiv.2501.00010"
+}

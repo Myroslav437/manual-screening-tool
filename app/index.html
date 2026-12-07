@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOTA screening</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { display: flex; flex-direction: column; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; color: #1d2329; background: #fafafa; }
+  button { font: inherit; cursor: pointer; border: 1px solid #b9c0c8; background: #fff; border-radius: 4px; padding: 2px 8px; color: inherit; }
+  button:hover { background: #eef2f6; }
+  button:disabled { cursor: default; opacity: 0.45; }
+  a { color: #1a4f8b; }
+  .hidden { display: none !important; }
+
+  #redbanner { flex: 0 0 auto; background: #b3261e; color: #fff; padding: 4px 12px; font-weight: 600; }
+  #fatal { flex: 0 0 auto; background: #b3261e; color: #fff; padding: 4px 12px; }
+
+  header { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 5px 12px; border-bottom: 1px solid #d6dbe0; background: #fff; white-space: nowrap; }
+  #badge { font-weight: 600; padding: 2px 8px; border-radius: 4px; background: #e7ecf2; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+  #badge.shared { background: #ece6f5; }
+  #badge.spotcheck { background: #f4ecdc; }
+  #badge.screening { background: #e3eee6; }
+  #recid { color: #57606a; font-family: Consolas, monospace; }
+  #progress { color: #333; }
+  header label { display: inline-flex; align-items: center; gap: 4px; }
+  #jump { width: 92px; font: inherit; padding: 1px 4px; }
+  #saveind { margin-left: auto; font-weight: 600; }
+  #saveind.ok { color: #1e6b34; }
+  #saveind.warn { color: #9a5b00; }
+  #saveind.err { color: #b3261e; }
+
+  main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 440px; }
+  #left { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 8px 16px 6px 16px; overflow: hidden; }
+  #right { min-height: 0; overflow: auto; padding: 8px 12px; border-left: 1px solid #d6dbe0; background: #fff; }
+
+  #title { flex: 0 0 auto; margin: 0 0 3px 0; font-size: 19px; line-height: 1.3; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 5.3em; overflow: auto; }
+  #facts { flex: 0 0 auto; color: #3b4650; font-size: 13px; margin-bottom: 2px; overflow-wrap: anywhere; }
+  #authors { flex: 0 0 auto; color: #3b4650; font-size: 13px; max-height: 2.9em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 3px; }
+  #linkrow { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: 13px; margin-bottom: 4px; }
+  #chip { border-radius: 10px; padding: 0 9px; font-size: 12px; font-weight: 600; border: 1px solid transparent; }
+  #chip.green { background: #dcefe1; color: #1e6b34; border-color: #9fd0ac; }
+  #chip.amber { background: #fbecc9; color: #7a4a00; border-color: #e7c06b; }
+  #notices { flex: 0 0 auto; }
+  .notice { padding: 4px 8px; border-radius: 4px; margin-bottom: 4px; font-weight: 600; }
+  .notice.amber { background: #fbecc9; color: #6b4200; border: 1px solid #e7c06b; }
+  .notice.grey { background: #e9edf1; color: #2a333c; border: 1px solid #c7ced5; }
+  #abstract { flex: 1 1 auto; min-height: 60px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; line-height: 1.55; padding: 6px 10px; background: #fff; border: 1px solid #dde2e7; border-radius: 4px; }
+  #abstract.empty { color: #6a737d; font-style: normal; }
+  #cmp { flex: 0 0 auto; margin-top: 4px; font-size: 13px; }
+  #cmpbtn { font-size: 12px; }
+  #cmpbtn.differs { border-color: #c98a00; background: #fff6e0; }
+  #diff { margin-top: 4px; max-height: 150px; overflow: auto; border: 1px solid #e7c06b; border-radius: 4px; padding: 4px 8px; background: #fffaf0; font-size: 13px; }
+  .span { margin: 3px 0; }
+  .span .lab { color: #6a737d; display: inline-block; width: 104px; vertical-align: top; }
+  .span .txt { white-space: pre-wrap; overflow-wrap: anywhere; display: inline-block; max-width: calc(100% - 110px); }
+
+  mark { background: #fff1b8; color: inherit; font-weight: 700; padding: 0; }
+
+  #figline { font-size: 13px; color: #3b4650; margin-bottom: 6px; }
+  .qrow { display: flex; align-items: center; gap: 4px; margin: 3px 0; }
+  .qrow .qlabel { width: 158px; font-weight: 600; }
+  .qrow.greyed { opacity: 0.38; }
+  .qrow button.sel { background: #2f5d8a; color: #fff; border-color: #2f5d8a; }
+  #decline { margin: 7px 0 3px 0; font-size: 16px; font-weight: 600; min-height: 1.4em; }
+  #pendingnote { font-size: 12.5px; background: #f3f5f8; border-left: 3px solid #8a98a8; padding: 3px 6px; margin-bottom: 4px; }
+  .row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 4px 0; }
+  .row .rl { width: 50px; color: #57606a; font-size: 12px; }
+  .row button.sel { background: #2f5d8a; color: #fff; border-color: #2f5d8a; }
+  .codes button { font-size: 12px; padding: 1px 6px; }
+  #notes { width: 100%; font: inherit; padding: 3px 6px; margin-top: 3px; }
+  #chips { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0; }
+  #chips button { font-size: 11.5px; padding: 0 6px; border-radius: 10px; background: #f3f5f8; }
+  #msg { min-height: 1.4em; font-size: 13px; color: #8a3b00; margin: 4px 0; }
+  #savebtn { font-weight: 600; }
+  #exportline { font-size: 12.5px; margin-top: 4px; color: #3b4650; }
+  #exportline.err { color: #b3261e; }
+
+  footer { flex: 0 0 auto; border-top: 1px solid #d6dbe0; background: #fff; padding: 3px 12px; font-size: 12px; color: #3b4650; }
+  footer div { overflow-wrap: anywhere; }
+  kbd { font-family: Consolas, monospace; font-size: 11px; border: 1px solid #c7ced5; border-radius: 3px; padding: 0 3px; background: #f6f8fa; }
+
+  .overlay { position: fixed; inset: 0; background: rgba(20, 24, 28, 0.55); display: flex; align-items: center; justify-content: center; z-index: 10; }
+  .ovbox { background: #fff; border-radius: 6px; width: min(1100px, 96vw); height: 94vh; display: flex; flex-direction: column; overflow: hidden; }
+  .ovhead { flex: 0 0 auto; display: flex; gap: 10px; align-items: center; padding: 6px 12px; border-bottom: 1px solid #d6dbe0; font-size: 13px; }
+  .ovhead .grow { flex: 1 1 auto; }
+  .ovbody { flex: 1 1 auto; overflow: auto; padding: 8px 12px; }
+  #figimg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+  #figcaption { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; margin: 8px auto 0 auto; max-width: 900px; }
+  #ruletext { white-space: pre-wrap; font-size: 14px; line-height: 1.45; }
+  #rules table { border-collapse: collapse; font-size: 13.5px; margin: 6px 0; }
+  #rules td, #rules th { border: 1px solid #c7ced5; padding: 3px 8px; text-align: left; vertical-align: top; }
+  #rules h3 { margin: 12px 0 4px 0; font-size: 15px; }
+  #chipdetails { position: fixed; z-index: 9; background: #fff; border: 1px solid #b9c0c8; border-radius: 4px; box-shadow: 0 4px 14px rgba(0,0,0,0.18); padding: 6px 8px; font-size: 12.5px; max-width: 760px; }
+  #chipdetails table { border-collapse: collapse; }
+  #chipdetails td, #chipdetails th { padding: 2px 8px; text-align: left; border-bottom: 1px solid #eef0f2; }
+</style>
+</head>
+<body>
+<div id="redbanner" class="hidden"></div>
+<div id="fatal" class="hidden"></div>
+<header>
+  <span id="badge"></span>
+  <span id="recid"></span>
+  <span id="progress"></span>
+  <label title="Navigate (left/right arrows) among undecided records only"><input type="checkbox" id="undecidedonly" tabindex="-1"> undecided only</label>
+  <label>jump <input type="text" id="jump" placeholder="R0000" autocomplete="off" spellcheck="false"></label>
+  <span id="saveind"></span>
+</header>
+<main>
+  <section id="left">
+    <h1 id="title"></h1>
+    <div id="facts"></div>
+    <div id="authors"></div>
+    <div id="linkrow"></div>
+    <div id="notices"></div>
+    <div id="abstract"></div>
+    <div id="cmp"></div>
+  </section>
+  <section id="right">
+    <div id="figline"></div>
+    <div class="qrow" data-q="0"><span class="qlabel">S1 Model explained?</span><button tabindex="-1" data-a="yes">Yes <kbd>Y</kbd></button><button tabindex="-1" data-a="no">No <kbd>N</kbd></button><button tabindex="-1" data-a="cant_tell">Can't tell <kbd>C</kbd></button></div>
+    <div class="qrow" data-q="1"><span class="qlabel">S2 Interactive system?</span><button tabindex="-1" data-a="yes">Yes <kbd>Y</kbd></button><button tabindex="-1" data-a="no">No <kbd>N</kbd></button><button tabindex="-1" data-a="cant_tell">Can't tell <kbd>C</kbd></button></div>
+    <div class="qrow" data-q="2"><span class="qlabel">S3 Time dimension?</span><button tabindex="-1" data-a="yes">Yes <kbd>Y</kbd></button><button tabindex="-1" data-a="no">No <kbd>N</kbd></button><button tabindex="-1" data-a="cant_tell">Can't tell <kbd>C</kbd></button></div>
+    <div id="decline">&mdash;</div>
+    <div id="pendingnote" class="hidden">Milad: &ldquo;No &rarr; E4 if there is an explanation method with static figures only; E1 if there is neither a VA system nor an explanation.&rdquo; Press <kbd>1</kbd> (E1) or <kbd>4</kbd> (E4).</div>
+    <div class="row" id="directrow"><span class="rl">direct</span><button tabindex="-1" data-d="include">include <kbd>I</kbd></button><button tabindex="-1" data-d="unsure">unsure <kbd>U</kbd></button><button tabindex="-1" data-d="exclude">exclude <kbd>X</kbd></button></div>
+    <div class="row codes" id="coderow"><span class="rl">code</span><button tabindex="-1" data-c="E1"><kbd>1</kbd> E1 not a VA system</button><button tabindex="-1" data-c="E2"><kbd>2</kbd> E2 no model explained</button><button tabindex="-1" data-c="E3"><kbd>3</kbd> E3 no time dimension</button><button tabindex="-1" data-c="E4"><kbd>4</kbd> E4 explanation method without VA system</button></div>
+    <label for="notes" style="font-size:12px;color:#57606a">notes (<kbd>/</kbd> or <kbd>Tab</kbd>; <kbd>Enter</kbd> saves, <kbd>Esc</kbd> back to keys)</label>
+    <input type="text" id="notes" autocomplete="off" maxlength="32000">
+    <div id="chips">
+      <button tabindex="-1" data-ins="Q1: " title="Q1 How do VA systems show attribution across many sensors and time steps, including cross-modal and temporal interactions?">Q1:</button>
+      <button tabindex="-1" data-ins="Q5: " title="Q5 Do they let users act on explanations to revise the model, and do they measure the effect (closing the loop)?">Q5:</button>
+      <button tabindex="-1" data-ins="Q2: " title="Q2 Do they show that attribution methods disagree, and do they show validation results (sanity checks, faithfulness)?">Q2:</button>
+      <button tabindex="-1" data-ins="Q3: " title="Q3 Do they show how stable an explanation is under noise, seeds, retraining and over time?">Q3:</button>
+      <button tabindex="-1" data-ins="Q4: " title="Q4 How do they summarise many local explanations into a few global strategies (for example biclustering, as in Melody)?">Q4:</button>
+      <button tabindex="-1" data-ins="static figures only">static figures only</button>
+      <button tabindex="-1" data-ins="no abstract, judged from Fig. 1">no abstract, judged from Fig. 1</button>
+      <button tabindex="-1" data-ins="arXiv only">arXiv only</button>
+      <button tabindex="-1" data-ins="check full text">check full text</button>
+    </div>
+    <div id="msg"></div>
+    <div class="row"><button tabindex="-1" id="savebtn">Save &amp; next <kbd>Enter</kbd></button><button tabindex="-1" id="rulesbtn">Rule card <kbd>?</kbd></button></div>
+    <div id="exportline"><span id="exportmsg"></span> <button tabindex="-1" id="exportnow" class="hidden">Export now</button></div>
+  </section>
+</main>
+<footer>
+  <div><kbd>Y</kbd>/<kbd>N</kbd>/<kbd>C</kbd> answer S1&ndash;S3 &middot; <kbd>Backspace</kbd> clear last &middot; <kbd>I</kbd> include &middot; <kbd>U</kbd> unsure &middot; <kbd>X</kbd>+<kbd>1</kbd>&ndash;<kbd>4</kbd> or <kbd>1</kbd>&ndash;<kbd>4</kbd> exclude E1&ndash;E4 &middot; <kbd>Enter</kbd> save &amp; next undecided &middot; <kbd>/</kbd> notes &middot; <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> prev/next &middot; <kbd>O</kbd> paper &middot; <kbd>P</kbd> PDF &middot; <kbd>F</kbd> Figure 1 &middot; <kbd>H</kbd> highlighting &middot; <kbd>?</kbd> rules &middot; <kbd>Esc</kbd> close</div>
+  <div><span id="hllegend">Bold = search-query and protocol terms. A missing term is not evidence either way.</span> &middot; <span id="hlstate"></span> &middot; Don't open docs/*.xlsx or output/*.xlsx until all 120 records are decided: they contain the AI columns.</div>
+</footer>
+
+<div id="figov" class="overlay hidden">
+  <div class="ovbox">
+    <div class="ovhead"><strong>Figure 1</strong><span id="figsrc" class="grow"></span><button tabindex="-1" id="figclose">Close <kbd>Esc</kbd></button></div>
+    <div class="ovbody" id="figbody"><img id="figimg" alt="Figure 1"><div id="figcaption"></div></div>
+  </div>
+</div>
+
+<div id="rules" class="overlay hidden">
+  <div class="ovbox">
+    <div class="ovhead"><strong>Rule card</strong><span class="grow"></span><button tabindex="-1" id="rulesclose">Close <kbd>Esc</kbd></button></div>
+    <div class="ovbody">
+      <h3>Milad's screening instructions (verbatim)</h3>
+      <div id="ruletext">The core question: does this paper present an interactive tool that explains what a machine learning model does on time-dependent data?
+
+Read the title and abstract, then answer three questions in this order. Stop at the first "no":
+
+Is an ML model being explained? That is, does it show what the model learned, why it predicts something, or which inputs matter (attribution, SHAP, saliency, feature importance, counterfactuals)?
+No → exclude, E2 (e.g. only the data is visualised, or the model only predicts without explanation).
+Is there an interactive system? (interactive views, a tool or interface, a dashboard, a user study or expert case study)
+No → E4 if there is an explanation method with static figures only; E1 if there is neither a VA system nor an explanation.
+Does the data have a time dimension? (time series, sequences, sensors, EHR / visits, event logs, forecasting)
+No → E3.
+All three yes → include.
+The abstract does not tell (e.g. unclear whether the tool is interactive) → unsure. Unsure records go to the full-text stage.
+
+Examples:
+RetainVis (interactive tool explaining an RNN on medical records): include.
+Adebayo et al., "Sanity checks for saliency maps": explanation, but no tool → E4.
+An interactive dashboard of sensor data with no model → E2.
+An interactive tool explaining a CNN on single images → E3.
+
+Rules of thumb:
+When in doubt, choose unsure, not exclude. A wrong exclusion is lost for good.
+Give one code only: the first question that fails.
+Year or arXiv status is not a reason to exclude. arXiv records are already flagged.
+No abstract or very vague? Open the DOI link and look at Figure 1 only (≤ 1 minute).
+Add a short note when useful, e.g. "static SHAP plots only" or "Q1: cross-sensor attribution view". These notes will help us later with the coding table.
+
+Codes (from the files): E1 not a VA system; E2 no model explained; E3 no time dimension; E4 explanation method without VA system.
+
+Spot-check sheet (from the file): judge each record as in normal screening (include / exclude / unsure), not whether the AI was right.</div>
+      <h3>How the panel applies these rules to your own answers (S1 Model explained? &middot; S2 Interactive system? &middot; S3 Time dimension?)</h3>
+      <table>
+        <tr><th>Answers</th><th>Result</th></tr>
+        <tr><td>S1 No</td><td>exclude, E2</td></tr>
+        <tr><td>S1 Yes, S2 No</td><td>exclude, E4</td></tr>
+        <tr><td>S1 Can't tell, S2 No</td><td>exclude; you pick E4 (explanation method, static figures) or E1 (neither a VA system nor an explanation), with Milad's sentence shown</td></tr>
+        <tr><td>S1 and S2 not No, S3 No</td><td>exclude, E3</td></tr>
+        <tr><td>all three answered, no No, all Yes</td><td>include</td></tr>
+        <tr><td>all three answered, no No, at least one Can't tell</td><td>unsure</td></tr>
+        <tr><td>anything else</td><td>no decision yet (&ldquo;&mdash;&rdquo;)</td></tr>
+      </table>
+      <p>A direct decision (<kbd>I</kbd>, <kbd>U</kbd>, <kbd>X</kbd>, <kbd>1</kbd>&ndash;<kbd>4</kbd>) replaces the result; your answers are kept and the record is marked as an override. S1&ndash;S3 are the screening questions; Q1&ndash;Q5 in notes are the review's research questions.</p>
+      <h3>Open point for the check-in (not resolved here)</h3>
+      <p>With the order S1 &rarr; S2, a paper with no explanation stops at S1 (E2), so &ldquo;E1 if there is neither a VA system nor an explanation&rdquo; can only be reached when S1 is Can't tell. Codes do not change the decision.</p>
+    </div>
+  </div>
+</div>
+
+<div id="chipdetails" class="hidden"></div>
+
+<script src="/app/logic.js"></script>
+<script src="/app/highlight.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = window.Logic, H = window.Highlight;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var GROUP_RANK = { shared: 0, spotcheck: 1, screening: 2 };
+  var SOURCE_NAMES = {
+    publisher: 'publisher page', crossref: 'Crossref', datacite: 'DataCite', arxiv: 'arXiv',
+    zenodo: 'Zenodo', europepmc: 'Europe PMC', openalex: 'OpenAlex', semanticscholar: 'Semantic Scholar',
+    repository: 'repository', extra: 'other open copy'
+  };
+  var TYPE_NAMES = {
+    'journal-article': 'Journal article', 'proceedings-article': 'Conference paper',
+    'book-chapter': 'Book chapter', 'book': 'Book', 'preprint': 'Preprint', 'posted-content': 'Preprint',
+    'article': 'Article', 'dataset': 'Dataset', 'report': 'Report', 'dissertation': 'Thesis'
+  };
+  var VERIFIED = { VERIFIED_PUBLISHER: 1, VERIFIED_INDEX: 1 };
+  var FIELD_ORDER = ['title', 'abstract', 'authors', 'year', 'venue', 'doi'];
+
+  var S = {
+    records: [], byId: {}, decisions: {}, lexicon: null,
+    idx: -1, st: L.emptyState(), notesSaved: '', figureOpened: false,
+    hl: true, saving: false, pendingNav: null, exportStatus: null, lastSaved: null,
+    baseSaved: null, staleRecord: false, refreshSeq: 0
+  };
+
+  /* ---------- helpers ---------- */
+  function txt(el, s) { el.textContent = (s === null || s === undefined) ? '' : String(s); }
+  function safeUrl(u) { return (typeof u === 'string' && /^https?:\/\//i.test(u)) ? u : null; }
+  function srcName(s) { return s ? (SOURCE_NAMES[s] || s) : ''; }
+  function cur() { return S.records[S.idx] || null; }
+  function isDecided(id) { var d = S.decisions[id]; return !!(d && d.decision); }
+  /* Identifies one saved version of a record. saved_at has one-second resolution, so the
+     saved values are part of the key too. */
+  function savedKey(d) {
+    if (!d || typeof d !== 'object') { return null; }
+    var a = d.answers || {};
+    return JSON.stringify([d.saved_at, d.decision, d.code, d.notes, a.S1, a.S2, a.S3, d.override, d.figure_opened]);
+  }
+  function setMsg(m) { txt($('msg'), m || ''); }
+  function nodeText(tag, s, cls) { var e = document.createElement(tag); if (cls) { e.className = cls; } txt(e, s); return e; }
+  function fieldVal(rec, f) { var x = rec.fields && rec.fields[f]; return (x && x.value !== null && x.value !== undefined && x.value !== '') ? x.value : null; }
+  function noFocus(el) {
+    el.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    el.addEventListener('click', function () { el.blur(); });
+  }
+
+  function setRich(el, text) {
+    if (text === null || text === undefined) { el.textContent = ''; return; }
+    if (S.hl && S.lexicon) { el.innerHTML = H.highlight(String(text), S.lexicon); }
+    else { el.textContent = String(text); }
+  }
+
+  function authorsText(v) {
+    if (!Array.isArray(v)) { return v === null || v === undefined ? '' : String(v); }
+    return v.map(function (a) {
+      if (!a || typeof a !== 'object') { return String(a); }
+      return [a.given, a.family].filter(function (x) { return x; }).join(' ');
+    }).join(', ');
+  }
+
+  /* ---------- API ---------- */
+  function api(method, path, body) {
+    var opt = { method: method, headers: {} };
+    if (body !== undefined) { opt.headers['Content-Type'] = 'application/json; charset=utf-8'; opt.body = JSON.stringify(body); }
+    return fetch(path, opt).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+        return { status: r.status, ok: r.ok, data: j };
+      });
+    });
+  }
+
+  /* ---------- counts and header ---------- */
+  function groupInfo(rec) {
+    var list = S.records.filter(function (r) { return r.group === rec.group; });
+    return { pos: list.indexOf(rec) + 1, n: list.length };
+  }
+
+  function renderHeader() {
+    var rec = cur();
+    var b = $('badge');
+    b.className = rec ? rec.group : '';
+    if (rec) {
+      var g = groupInfo(rec);
+      if (rec.group === 'shared') { txt(b, 'Shared ' + g.pos + '/' + g.n + ": screen independently, don't compare with Milad's file"); }
+      else if (rec.group === 'spotcheck') { txt(b, 'Spot-check ' + g.pos + '/' + g.n + ': judge as in normal screening, not whether the AI was right'); }
+      else { txt(b, 'Screening ' + g.pos + '/' + g.n); }
+      txt($('recid'), rec.record_id);
+    } else { txt(b, ''); txt($('recid'), ''); }
+    var todayN = 0, todayD = 0, allD = 0;
+    S.records.forEach(function (r) {
+      var d = isDecided(r.record_id);
+      if (d) { allD++; }
+      if (r.group === 'shared' || r.group === 'spotcheck') { todayN++; if (d) { todayD++; } }
+    });
+    txt($('progress'), 'For today: ' + todayD + '/' + todayN + ' · all: ' + allD + '/' + S.records.length);
+  }
+
+  function renderSaveInd(kind, text) {
+    var el = $('saveind');
+    el.className = kind || '';
+    txt(el, text || '');
+  }
+
+  function renderExport() {
+    var ex = S.exportStatus;
+    var line = $('exportline');
+    if (!ex) { line.className = ''; txt($('exportmsg'), ''); $('exportnow').classList.add('hidden'); return; }
+    line.className = ex.ok ? '' : 'err';
+    txt($('exportmsg'), ex.ok ? ('xlsx ✓' + (ex.message ? ' · ' + ex.message : '')) : ('xlsx ✗ ' + (ex.message || '')));
+    $('exportnow').classList.toggle('hidden', !!ex.ok);
+  }
+
+  /* ---------- left pane ---------- */
+  function factsLine(rec) {
+    var f = rec.facts || {};
+    var parts = [];
+    if (f.type) { parts.push(TYPE_NAMES[f.type] || String(f.type)); }
+    if (f.venue) { parts.push(String(f.venue)); }
+    if (f.year !== null && f.year !== undefined && f.year !== '') { parts.push(String(f.year)); }
+    parts.push(f.arxiv_only ? 'arXiv-only' : 'not arXiv-only');
+    var abs = rec.fields && rec.fields.abstract;
+    var basis = f.abstract_basis;
+    var sn = srcName(abs && abs.source);
+    if (rec.abstract_state === 'FILE_ONLY' || basis === 'file') { parts.push("abstract: screening file only (not verified)"); }
+    else if (rec.abstract_state === 'none' || !basis) { parts.push('abstract: none'); }
+    else if (basis === 'version_of_record' || basis === 'publisher_supplied_index') { parts.push('abstract: publisher record' + (sn ? ' (' + sn + ')' : '')); }
+    else if (basis === 'index') { parts.push('abstract: index' + (sn ? ' (' + sn + ')' : '')); }
+    else { parts.push('abstract: ' + basis); }
+    var fc = f.file_comparison || (rec.file_comparison && rec.file_comparison.abstract);
+    if (fc === 'same' || fc === 'minor') { parts.push("same as Milad's file"); }
+    else if (fc === 'differs') { parts.push("differs from Milad's file"); }
+    parts.push('Figure 1: ' + (f.figure ? String(f.figure) : 'none'));
+    return parts.join(' · ');
+  }
+
+  function statusItems(rec) {
+    var items = [];
+    FIELD_ORDER.forEach(function (name) {
+      var x = rec.fields && rec.fields[name];
+      if (!x || fieldVal(rec, name) === null) { return; }
+      items.push({ name: name, source: x.source, status: x.status, transforms: x.transforms });
+    });
+    var l = rec.links || {};
+    if (l.doi_url || l.landing_url || l.oa_pdf_url || l.arxiv_url) {
+      items.push({ name: 'links', source: null, status: l.status, transforms: null });
+    }
+    if (rec.figure) { items.push({ name: 'Figure 1', source: rec.figure.source_url ? 'open-access copy' : null, status: rec.figure.status, transforms: null }); }
+    return items;
+  }
+
+  function renderChip(rec) {
+    var items = statusItems(rec);
+    var bad = items.filter(function (i) { return !VERIFIED[i.status]; });
+    var chip = document.createElement('button');
+    chip.id = 'chip';
+    chip.tabIndex = -1;
+    if (!bad.length) {
+      var key = items.filter(function (i) { return i.name === 'abstract'; })[0] || items.filter(function (i) { return i.name === 'title'; })[0];
+      var tier = key && key.status === 'VERIFIED_INDEX' ? 'index, publisher blocked' : 'publisher record';
+      chip.className = 'green';
+      txt(chip, 'verified · ' + tier);
+    } else {
+      chip.className = 'amber';
+      txt(chip, 'not verified: ' + bad.map(function (i) { return i.name; }).join(', '));
+    }
+    chip.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    chip.addEventListener('click', function (e) { chip.blur(); toggleChipDetails(chip, items); e.stopPropagation(); });
+    return chip;
+  }
+
+  function toggleChipDetails(anchor, items) {
+    var box = $('chipdetails');
+    if (!box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
+    box.textContent = '';
+    var t = document.createElement('table');
+    var hr = document.createElement('tr');
+    ['field', 'source', 'status', 'transforms'].forEach(function (h) { hr.appendChild(nodeText('th', h)); });
+    t.appendChild(hr);
+    items.forEach(function (i) {
+      var tr = document.createElement('tr');
+      tr.appendChild(nodeText('td', i.name));
+      tr.appendChild(nodeText('td', i.source ? srcName(i.source) : ''));
+      tr.appendChild(nodeText('td', i.status || 'unknown'));
+      tr.appendChild(nodeText('td', Array.isArray(i.transforms) ? i.transforms.join(', ') : ''));
+      t.appendChild(tr);
+    });
+    box.appendChild(t);
+    var r = anchor.getBoundingClientRect();
+    box.style.left = Math.max(4, r.left) + 'px';
+    box.style.top = (r.bottom + 4) + 'px';
+    box.classList.remove('hidden');
+  }
+
+  function paperUrl(rec) {
+    var l = rec.links || {};
+    return safeUrl(l.doi_url) || safeUrl(l.file_url) || safeUrl(l.arxiv_url);
+  }
+  function pdfUrl(rec) { return safeUrl((rec.links || {}).oa_pdf_url); }
+
+  function addLink(row, label, url) {
+    var u = safeUrl(url);
+    if (!u) { return; }
+    var a = document.createElement('a');
+    a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.tabIndex = -1; a.title = u;
+    txt(a, label);
+    a.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    a.addEventListener('click', function () { a.blur(); });
+    row.appendChild(a);
+  }
+
+  function renderLinks(rec) {
+    var row = $('linkrow');
+    row.textContent = '';
+    var l = rec.links || {};
+    var p = paperUrl(rec);
+    if (p) { addLink(row, 'paper (O)', p); }
+    if (safeUrl(l.landing_url) && l.landing_url !== p) { addLink(row, 'landing page', l.landing_url); }
+    if (pdfUrl(rec)) { addLink(row, 'open-access PDF (P)', l.oa_pdf_url); }
+    if (safeUrl(l.arxiv_url) && l.arxiv_url !== p) { addLink(row, 'arXiv', l.arxiv_url); }
+    if (safeUrl(l.file_url)) { addLink(row, "file URL", l.file_url); }
+    else if (l.file_url) { row.appendChild(nodeText('span', 'file URL: ' + String(l.file_url))); }
+    row.appendChild(renderChip(rec));
+  }
+
+  function renderCompare(rec) {
+    var box = $('cmp');
+    box.textContent = '';
+    var fc = rec.file_comparison || {};
+    var res = fc.abstract;
+    if (rec.abstract_state !== 'web') { return; }
+    if (res === 'same' || res === 'minor') {
+      var s = "same as Milad's file";
+      if (res === 'minor' && Array.isArray(fc.classes) && fc.classes.length) { s += ' (formatting only: ' + fc.classes.filter(function (c) { return c !== 'SUBSTANTIVE'; }).join(', ').replace(/_/g, ' ') + ')'; }
+      box.appendChild(nodeText('span', s));
+      return;
+    }
+    if (res === 'differs') {
+      var btn = document.createElement('button');
+      btn.id = 'cmpbtn'; btn.className = 'differs'; btn.tabIndex = -1;
+      txt(btn, "differs from Milad's file ▾");
+      noFocus(btn);
+      var diff = document.createElement('div');
+      diff.id = 'diff';
+      (fc.spans || []).filter(function (sp) { return sp && sp.class === 'SUBSTANTIVE'; }).forEach(function (sp) {
+        var d = document.createElement('div'); d.className = 'span';
+        var r1 = document.createElement('div');
+        r1.appendChild(nodeText('span', "Milad's file:", 'lab')); r1.appendChild(nodeText('span', sp.file === null || sp.file === undefined ? '' : sp.file, 'txt'));
+        var r2 = document.createElement('div');
+        r2.appendChild(nodeText('span', 'shown here:', 'lab')); r2.appendChild(nodeText('span', sp.web === null || sp.web === undefined ? '' : sp.web, 'txt'));
+        d.appendChild(r1); d.appendChild(r2); diff.appendChild(d);
+      });
+      if (rec.group !== 'shared') { diff.classList.add('hidden'); }
+      btn.addEventListener('click', function () { diff.classList.toggle('hidden'); });
+      box.appendChild(btn);
+      box.appendChild(diff);
+      return;
+    }
+    var ff = rec.file_fields || {};
+    if (res === 'n/a' && !ff.abstract) { box.appendChild(nodeText('span', "Milad's file has no abstract")); }
+  }
+
+  function renderNotices(rec) {
+    var n = $('notices');
+    n.textContent = '';
+    if (fieldVal(rec, 'title') === null) {
+      n.appendChild(nodeText('div', 'Title from the screening file; not found on any open web source; not verified', 'notice amber'));
+    }
+    if (rec.abstract_state === 'FILE_ONLY') {
+      n.appendChild(nodeText('div', 'Abstract from the screening file; not found on any open web source; not verified', 'notice amber'));
+    } else if (rec.abstract_state === 'none') {
+      n.appendChild(nodeText('div', 'No abstract: look at Figure 1 only (≤ 1 minute)', 'notice grey'));
+    }
+  }
+
+  function renderText() {
+    var rec = cur();
+    if (!rec) { return; }
+    setRich($('title'), fieldVal(rec, 'title') !== null ? fieldVal(rec, 'title') : (rec.file_fields && rec.file_fields.title));
+    var abs = fieldVal(rec, 'abstract');
+    var ab = $('abstract');
+    if (abs !== null) { ab.classList.remove('empty'); setRich(ab, abs); }
+    else { ab.classList.add('empty'); txt(ab, 'No abstract.'); }
+    var cap = rec.figure && rec.figure.caption;
+    if (!$('figov').classList.contains('hidden') && cap) { setRich($('figcaption'), cap); }
+    txt($('hlstate'), 'highlighting ' + (S.hl ? 'on' : 'off') + ' (H)');
+  }
+
+  function renderRecord() {
+    var rec = cur();
+    if (!rec) { return; }
+    closeChipDetails();
+    renderText();
+    txt($('facts'), factsLine(rec));
+    txt($('authors'), authorsText(fieldVal(rec, 'authors')));
+    renderLinks(rec);
+    renderNotices(rec);
+    renderCompare(rec);
+    $('abstract').scrollTop = 0;
+    var fig = rec.figure;
+    txt($('figline'), fig ? ('Figure 1 available (F) · ' + figSourceText(rec)) : 'no open-access figure (O/P)');
+    renderHeader();
+    renderPanel();
+  }
+
+  function figSourceText(rec) {
+    var fig = rec.figure || {};
+    var f = rec.facts && rec.facts.figure;
+    if (f) { return String(f); }
+    if (fig.caption) { return 'arXiv HTML' + (fig.source_version ? ' ' + fig.source_version : ''); }
+    return 'OA PDF' + (fig.page ? ', p. ' + fig.page : '');
+  }
+
+  /* ---------- decision panel ---------- */
+  function decisionText(st) {
+    if (!st.decision) { return '—'; }
+    var s = '→ ' + st.decision;
+    if (st.decision === 'exclude') {
+      if (st.code) { s += ' · ' + st.code + ' ' + L.CODE_LABELS[st.code]; }
+      else if (!st.override && L.derive(st.answers).pending === 'E1orE4') { s += ' · press 1 (E1) or 4 (E4)'; }
+      else { s += ' · press 1–4 for the code'; }
+    }
+    if (st.override) { s += '  (direct decision)'; }
+    return s;
+  }
+
+  function isDirty() {
+    var rec = cur();
+    if (!rec) { return false; }
+    var saved = S.decisions[rec.record_id];
+    var base = L.fromSaved(saved);
+    if (!L.sameState(S.st, base)) { return true; }
+    var savedNotes = saved && typeof saved.notes === 'string' ? saved.notes : '';
+    return $('notes').value !== savedNotes;
+  }
+
+  function renderPanel() {
+    var st = S.st;
+    var nq = L.nextQuestion(st.answers);
+    var hasNo = false;
+    var rows = document.querySelectorAll('.qrow');
+    for (var i = 0; i < rows.length; i++) {
+      var q = L.QUESTIONS[i];
+      var v = st.answers[q];
+      rows[i].classList.toggle('greyed', hasNo);
+      var limit = nq < 0 ? L.lastAnswered(st.answers) : nq;
+      var btns = rows[i].querySelectorAll('button');
+      for (var k = 0; k < btns.length; k++) {
+        btns[k].classList.toggle('sel', btns[k].getAttribute('data-a') === v);
+        btns[k].disabled = hasNo || i > limit;
+      }
+      if (v === 'no') { hasNo = true; }
+    }
+    txt($('decline'), decisionText(st));
+    var pending = !st.override && L.derive(st.answers).pending === 'E1orE4';
+    $('pendingnote').classList.toggle('hidden', !pending);
+    var db = document.querySelectorAll('#directrow button');
+    for (var j = 0; j < db.length; j++) { db[j].classList.toggle('sel', st.override && db[j].getAttribute('data-d') === st.decision); }
+    var cb = document.querySelectorAll('#coderow button');
+    for (var c = 0; c < cb.length; c++) { cb[c].classList.toggle('sel', st.decision === 'exclude' && cb[c].getAttribute('data-c') === st.code); }
+    var rec = cur();
+    if (S.saving) { return; }
+    if (rec && isDirty()) { renderSaveInd('warn', 'not saved'); }
+    else if (rec && isDecided(rec.record_id)) {
+      var ex = S.exportStatus;
+      renderSaveInd(ex && !ex.ok ? 'warn' : 'ok', 'Saved ✓ · xlsx ' + (ex && !ex.ok ? '✗' : '✓'));
+    } else if (S.lastSaved) {
+      var ls = S.exportStatus;
+      renderSaveInd(ls && !ls.ok ? 'warn' : 'ok', 'Saved ✓ · xlsx ' + (ls && !ls.ok ? '✗' : '✓') + ' (' + S.lastSaved + ') · this one: undecided');
+    }
+    else { renderSaveInd('', 'undecided'); }
+  }
+
+  function act(action) {
+    var r = L.apply(S.st, action);
+    S.st = r.state;
+    setMsg(r.message);
+    S.pendingNav = null;
+    renderPanel();
+  }
+
+  /* ---------- navigation ---------- */
+  function loadRecord(i) {
+    if (i < 0 || i >= S.records.length) { return; }
+    closeFigure(); closeRules(); closeChipDetails();
+    S.idx = i;
+    S.pendingNav = null;
+    var rec = S.records[i];
+    var saved = S.decisions[rec.record_id];
+    S.st = L.fromSaved(saved);
+    S.baseSaved = savedKey(saved);
+    S.staleRecord = false;
+    S.figureOpened = !!(saved && saved.figure_opened);
+    $('notes').value = saved && typeof saved.notes === 'string' ? saved.notes : '';
+    setMsg('');
+    if (location.hash !== '#' + rec.record_id) {
+      try { history.replaceState(null, '', '#' + rec.record_id); } catch (e) { location.hash = rec.record_id; }
+    }
+    renderRecord();
+    if (rec.abstract_state === 'none' && rec.figure) { openFigure(); }
+  }
+
+  /* -> 'moved', 'warned' (unsaved changes; the same request again leaves) or 'none'. */
+  function requestNav(i, label) {
+    if (i === S.idx || i < 0 || i >= S.records.length) { return 'none'; }
+    if (isDirty()) {
+      var key = label + ':' + i;
+      if (S.pendingNav !== key) {
+        S.pendingNav = key;
+        if (label === 'jump') { setMsg('Unsaved changes on ' + cur().record_id + '. Enter again to leave without saving; Esc to stay.'); }
+        else { setMsg('Unsaved changes on ' + cur().record_id + '. Press again to leave without saving, or Enter to save.'); }
+        return 'warned';
+      }
+    }
+    loadRecord(i);
+    return 'moved';
+  }
+
+  function navList() {
+    if (!$('undecidedonly').checked) { return S.records.map(function (r, i) { return i; }); }
+    var out = [];
+    S.records.forEach(function (r, i) { if (i === S.idx || !isDecided(r.record_id)) { out.push(i); } });
+    return out;
+  }
+
+  function step(dir) {
+    var list = navList();
+    var p = list.indexOf(S.idx);
+    var q = p + dir;
+    if (q < 0 || q >= list.length) { setMsg(dir < 0 ? 'This is the first record.' : 'This is the last record.'); return; }
+    requestNav(list[q], dir < 0 ? 'prev' : 'next');
+  }
+
+  function nextUndecided(from) {
+    var n = S.records.length;
+    for (var k = 1; k <= n; k++) {
+      var i = (from + k) % n;
+      if (!isDecided(S.records[i].record_id)) { return i; }
+    }
+    return -1;
+  }
+
+  /* -> 'moved', 'warned', 'none' (same record) or 'missing'. */
+  function jumpTo(raw) {
+    var v = String(raw || '').trim().toUpperCase();
+    if (!v) { return 'none'; }
+    /* The physical R key gives Cyrillic 'к' (U+043A) on the Ukrainian layout. */
+    v = v.replace(/^К/, 'R');
+    var m = /^R?(\d+)$/.exec(v);
+    if (m) { v = 'R' + ('0000' + m[1]).slice(-Math.max(4, m[1].length)); }
+    var i = S.byId[v];
+    if (i === undefined) { setMsg('No record ' + v + '.'); return 'missing'; }
+    return requestNav(i, 'jump');
+  }
+
+  /* ---------- saving ---------- */
+  function save() {
+    if (S.saving) { return; }
+    var rec = cur();
+    if (!rec) { return; }
+    var v = L.validate(S.st);
+    if (!v.ok) { setMsg(v.message); return; }
+    var payload = {
+      record_id: rec.record_id,
+      decision: S.st.decision,
+      code: S.st.decision === 'exclude' ? S.st.code : null,
+      notes: $('notes').value,
+      answers: { S1: S.st.answers.S1, S2: S.st.answers.S2, S3: S.st.answers.S3 },
+      override: !!S.st.override,
+      figure_opened: !!S.figureOpened
+    };
+    S.saving = true;
+    renderSaveInd('', 'saving…');
+    setMsg('');
+    var rid = rec.record_id;
+    var base = S.baseSaved;
+    /* Another tab may have saved this record since it was opened here: check first. */
+    api('GET', '/api/records').then(function (g) {
+      if (g.status !== 200 || !g.data || !g.data.decisions || typeof g.data.decisions !== 'object') {
+        return { status: g.status, data: { error: 'could not check the saved decisions (HTTP ' + g.status + ')' } };
+      }
+      S.decisions = g.data.decisions;
+      S.refreshSeq++;
+      if (savedKey(S.decisions[rid]) !== base) {
+        return { conflict: true };
+      }
+      return api('POST', '/api/decision', payload);
+    }).then(function (r) {
+      S.saving = false;
+      if (r.conflict) {
+        if (cur() === rec) { loadRecord(S.idx); } else { renderHeader(); renderPanel(); }
+        setMsg('Not saved: ' + rid + ' was saved in another tab or window since you opened it here. Its saved version is shown now.');
+        return;
+      }
+      if (r.status === 200 && r.data && r.data.saved) {
+        var d = {};
+        for (var k in payload) { if (k !== 'record_id') { d[k] = payload[k]; } }
+        d.saved_at = new Date().toISOString();
+        S.decisions[rec.record_id] = (r.data.decision && typeof r.data.decision === 'object' && r.data.decision.decision) ? r.data.decision : d;
+        S.exportStatus = r.data.export || null;
+        S.lastSaved = rec.record_id;
+        renderExport();
+        if (cur() !== rec) { renderHeader(); renderPanel(); return; }
+        S.baseSaved = savedKey(S.decisions[rid]);
+        S.staleRecord = false;
+        var nx = nextUndecided(S.idx);
+        if (nx < 0) {
+          renderHeader(); renderPanel();
+          setMsg('All ' + S.records.length + ' records are decided.');
+        } else {
+          loadRecord(nx);
+        }
+        if (S.exportStatus && !S.exportStatus.ok) { setMsg(S.exportStatus.message || 'xlsx not updated.'); }
+      } else {
+        renderSaveInd('err', 'NOT saved');
+        setMsg('Not saved: ' + ((r.data && r.data.error) ? String(r.data.error) : ('HTTP ' + r.status)));
+      }
+    }, function () {
+      S.saving = false;
+      renderSaveInd('err', 'NOT saved');
+      setMsg('Not saved: the server is not reachable.');
+    });
+  }
+
+  function exportNow() {
+    api('POST', '/api/export').then(function (r) {
+      if (r.data && typeof r.data.ok === 'boolean') { S.exportStatus = r.data; }
+      else { S.exportStatus = { ok: false, message: 'Export failed (HTTP ' + r.status + ').' }; }
+      setMsg(S.exportStatus.ok ? '' : S.exportStatus.message);
+      renderExport(); renderPanel();
+    }, function () {
+      S.exportStatus = { ok: false, message: 'Export failed: the server is not reachable.' };
+      setMsg(S.exportStatus.message);
+      renderExport(); renderPanel();
+    });
+  }
+
+  /* Re-read the saved decisions (another tab or window may have saved since). */
+  function refreshDecisions() {
+    if (!S.records.length || S.saving) { return; }
+    var seq = ++S.refreshSeq;
+    api('GET', '/api/records').then(function (r) {
+      if (seq !== S.refreshSeq || S.saving) { return; }
+      if (r.status !== 200 || !r.data || !r.data.decisions || typeof r.data.decisions !== 'object') { return; }
+      var rec = cur();
+      var dirty = rec ? isDirty() : false;
+      S.decisions = r.data.decisions;
+      if (r.data.export) { S.exportStatus = r.data.export; renderExport(); }
+      if (rec && savedKey(S.decisions[rec.record_id]) !== S.baseSaved) {
+        if (!dirty) {
+          loadRecord(S.idx);
+          setMsg(rec.record_id + ' was saved in another tab or window; its saved version is shown now.');
+        } else {
+          S.staleRecord = true;
+          setMsg('This record was saved in another tab; Esc to reload it.');
+        }
+      }
+      renderHeader(); renderPanel();
+    }, function () { /* server not reachable: keep the current view */ });
+  }
+
+  /* ---------- overlays ---------- */
+  function openFigure() {
+    var rec = cur();
+    if (!rec || !rec.figure) { setMsg('No open-access figure: O opens the paper, P the PDF.'); return; }
+    var fig = rec.figure;
+    S.figureOpened = true;
+    txt($('figsrc'), figSourceText(rec));
+    var img = $('figimg');
+    var cap = $('figcaption');
+    if (fig.caption) { setRich(cap, fig.caption); cap.classList.remove('hidden'); }
+    else { cap.textContent = ''; cap.classList.add('hidden'); }
+    $('figov').classList.remove('hidden');
+    var body = $('figbody');
+    var toCaption = function () {
+      if (fig.caption) { body.scrollTop = Math.max(0, cap.offsetTop - body.clientHeight * 0.7); return; }
+      var bb = fig.caption_bbox;
+      if (Array.isArray(bb) && bb.length >= 2 && img.naturalWidth) {
+        var scale = img.clientWidth / img.naturalWidth;
+        var y = Number(bb[1]) * (Number(fig.dpi) || 130) / 72 * scale + img.offsetTop;
+        body.scrollTop = Math.max(0, y - body.clientHeight * 0.65);
+      }
+    };
+    var src = '/fig/' + encodeURIComponent(rec.record_id);
+    img.onload = toCaption;
+    if (img.getAttribute('src') !== src) { img.setAttribute('src', src); }
+    else if (img.complete) { toCaption(); }
+  }
+  function closeFigure() { $('figov').classList.add('hidden'); }
+  function toggleFigure() { if ($('figov').classList.contains('hidden')) { openFigure(); } else { closeFigure(); } }
+  function openRules() { $('rules').classList.remove('hidden'); }
+  function closeRules() { $('rules').classList.add('hidden'); }
+  function closeChipDetails() { $('chipdetails').classList.add('hidden'); }
+  function anyOverlay() {
+    return !$('figov').classList.contains('hidden') || !$('rules').classList.contains('hidden') || !$('chipdetails').classList.contains('hidden');
+  }
+
+  function openUrl(u, what) {
+    if (!u) { setMsg('No ' + what + ' link for this record.'); return; }
+    window.open(u, '_blank', 'noopener');
+  }
+
+  /* ---------- keys ---------- */
+  function inInput() {
+    var a = document.activeElement;
+    if (!a) { return false; }
+    var t = (a.tagName || '').toUpperCase();
+    if (t === 'TEXTAREA') { return true; }
+    if (t === 'INPUT') { var ty = (a.type || 'text').toLowerCase(); return ty === 'text' || ty === 'search'; }
+    return !!a.isContentEditable;
+  }
+
+  function onKey(e) {
+    if (e.isComposing) { return; }
+    var focusedInput = inInput() ? document.activeElement : null;
+    var a = L.keyAction({ code: e.code, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, altKey: e.altKey, metaKey: e.metaKey, inInput: !!focusedInput });
+    if (!a) { return; }
+    e.preventDefault();
+    if (e.repeat && a.type !== 'scroll') { return; }
+    var rulesOpen = !$('rules').classList.contains('hidden');
+    switch (a.type) {
+      case 'escape':
+        if (anyOverlay()) { closeFigure(); closeRules(); closeChipDetails(); }
+        else if (focusedInput) {
+          if (focusedInput.id === 'jump') {
+            focusedInput.value = '';
+            if (S.pendingNav && S.pendingNav.indexOf('jump:') === 0) { S.pendingNav = null; setMsg(''); }
+          }
+          focusedInput.blur();
+        }
+        else if (S.staleRecord && !S.saving) { loadRecord(S.idx); }
+        else { S.pendingNav = null; setMsg(''); }
+        return;
+      case 'save':
+        if (focusedInput && focusedInput.id === 'jump') {
+          /* Unsaved changes: keep the id and the focus, so Enter again completes the jump. */
+          if (jumpTo(focusedInput.value) === 'warned') { return; }
+          focusedInput.value = ''; focusedInput.blur(); return;
+        }
+        if (anyOverlay()) { closeFigure(); closeRules(); closeChipDetails(); }
+        if (S.saving) { return; }
+        var vv = L.validate(S.st);
+        if (!vv.ok) { setMsg(vv.message); return; }
+        if (focusedInput) { focusedInput.blur(); }
+        save();
+        return;
+      case 'rule_card':
+        if (rulesOpen) { closeRules(); } else { closeFigure(); closeChipDetails(); openRules(); }
+        return;
+      case 'scroll':
+        var box = rulesOpen ? document.querySelector('#rules .ovbody') : (!$('figov').classList.contains('hidden') ? $('figbody') : $('abstract'));
+        box.scrollTop += a.value * 48;
+        return;
+    }
+    if (S.saving) { return; }
+    switch (a.type) {
+      case 'answer': case 'clear_last': case 'decide': case 'code':
+        if (rulesOpen) { closeRules(); }
+        act(a); return;
+      case 'focus_notes': closeFigure(); closeRules(); closeChipDetails(); $('notes').focus(); return;
+      case 'open_paper': openUrl(cur() && paperUrl(cur()), 'paper'); return;
+      case 'open_pdf': openUrl(cur() && pdfUrl(cur()), 'open-access PDF'); return;
+      case 'figure': closeRules(); toggleFigure(); renderPanel(); return;
+      case 'toggle_highlight': S.hl = !S.hl; renderText(); return;
+      case 'prev': step(-1); return;
+      case 'next': step(1); return;
+    }
+  }
+
+  /* ---------- wiring ---------- */
+  function wire() {
+    document.addEventListener('keydown', onKey, true);
+    document.addEventListener('click', function (e) {
+      var box = $('chipdetails');
+      if (!box.classList.contains('hidden') && !box.contains(e.target)) { closeChipDetails(); }
+    });
+    var qrows = document.querySelectorAll('.qrow');
+    Array.prototype.forEach.call(qrows, function (row) {
+      var qi = Number(row.getAttribute('data-q'));
+      Array.prototype.forEach.call(row.querySelectorAll('button'), function (b) {
+        noFocus(b);
+        b.addEventListener('click', function () { if (!S.saving) { act({ type: 'answer', value: b.getAttribute('data-a'), index: qi }); } });
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#directrow button'), function (b) {
+      noFocus(b);
+      b.addEventListener('click', function () { if (!S.saving) { act({ type: 'decide', value: b.getAttribute('data-d') }); } });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#coderow button'), function (b) {
+      noFocus(b);
+      b.addEventListener('click', function () { if (!S.saving) { act({ type: 'code', value: b.getAttribute('data-c') }); } });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#chips button'), function (b) {
+      b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      b.addEventListener('click', function () {
+        var n = $('notes');
+        var ins = b.getAttribute('data-ins');
+        var focused = document.activeElement === n;
+        var s = focused ? n.selectionStart : n.value.length;
+        var en = focused ? n.selectionEnd : n.value.length;
+        if (!focused && n.value && !/\s$/.test(n.value) && !/^\s/.test(ins)) { ins = (/[;,.]$/.test(n.value) ? ' ' : '; ') + ins; }
+        n.focus();
+        n.setRangeText(ins, s, en, 'end');
+        renderPanel();
+      });
+    });
+    $('notes').addEventListener('input', function () { S.pendingNav = null; renderPanel(); });
+    /* Tab in an input would move focus out of the page (every other control has tabindex=-1):
+       go back to key mode instead. */
+    ['notes', 'jump'].forEach(function (id) {
+      $(id).addEventListener('keydown', function (e) {
+        if (e.code === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); $(id).blur(); }
+      });
+    });
+    $('jump').addEventListener('blur', function () {
+      if (S.pendingNav && S.pendingNav.indexOf('jump:') === 0) { S.pendingNav = null; }
+      if (document.hasFocus()) { $('jump').value = ''; }
+    });
+    window.addEventListener('focus', refreshDecisions);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { refreshDecisions(); } });
+    ['savebtn', 'rulesbtn', 'exportnow', 'figclose', 'rulesclose'].forEach(function (id) { noFocus($(id)); });
+    $('savebtn').addEventListener('click', save);
+    $('rulesbtn').addEventListener('click', function () { closeFigure(); openRules(); });
+    $('exportnow').addEventListener('click', exportNow);
+    $('figclose').addEventListener('click', closeFigure);
+    $('rulesclose').addEventListener('click', closeRules);
+    $('figov').addEventListener('click', function (e) { if (e.target === $('figov')) { closeFigure(); } });
+    $('rules').addEventListener('click', function (e) { if (e.target === $('rules')) { closeRules(); } });
+    var cb = $('undecidedonly');
+    cb.addEventListener('click', function () { cb.blur(); });
+    cb.addEventListener('change', function () { cb.blur(); });
+    window.addEventListener('hashchange', function () {
+      var id = decodeURIComponent(location.hash.slice(1));
+      var i = S.byId[id];
+      if (i !== undefined && i !== S.idx) { requestNav(i, 'hash'); if (S.idx !== i) { try { history.replaceState(null, '', '#' + cur().record_id); } catch (e) { /* ignore */ } } }
+    });
+    window.addEventListener('beforeunload', function (e) { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+  }
+
+  function fatal(m) { var f = $('fatal'); txt(f, m); f.classList.remove('hidden'); }
+
+  /* View parameters (read-only, for checks): ?hl=0 starts with highlighting off, ?fig=1 opens
+     Figure 1 when the record has one, ?probe=1 writes layout measurements to body[data-probe]. */
+  function viewParams() {
+    var q = {};
+    String(location.search || '').replace(/^\?/, '').split('&').forEach(function (kv) {
+      if (!kv) { return; }
+      var i = kv.indexOf('=');
+      var k = i < 0 ? kv : kv.slice(0, i);
+      try { q[decodeURIComponent(k)] = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1)); } catch (e) { /* ignore */ }
+    });
+    return q;
+  }
+
+  function probeLayout() {
+    var de = document.documentElement, r = $('right'), ab = $('abstract'), ft = document.querySelector('footer'), hd = document.querySelector('header');
+    var m = {
+      vw: window.innerWidth, vh: window.innerHeight,
+      doc_sw: de.scrollWidth, doc_sh: de.scrollHeight, doc_cw: de.clientWidth, doc_ch: de.clientHeight,
+      right_sh: r.scrollHeight, right_ch: r.clientHeight,
+      header_sw: hd.scrollWidth, header_cw: hd.clientWidth,
+      footer_bottom: Math.round(ft.getBoundingClientRect().bottom),
+      abstract_h: ab.clientHeight
+    };
+    document.body.setAttribute('data-probe', JSON.stringify(m));
+  }
+
+  function start() {
+    wire();
+    var VP = viewParams();
+    if (VP.hl === '0') { S.hl = false; }
+    var lex = fetch('/app/lexicon.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    Promise.all([api('GET', '/api/records'), lex]).then(function (res) {
+      var r = res[0];
+      S.lexicon = res[1];
+      if (!S.lexicon) { $('hllegend').textContent = 'Highlighting unavailable (lexicon not loaded).'; }
+      if (r.status !== 200 || !r.data || !Array.isArray(r.data.records)) { fatal('Could not load the records (HTTP ' + r.status + ').'); return; }
+      var recs = r.data.records.slice();
+      recs.sort(function (a, b) {
+        var ga = GROUP_RANK[a.group], gb = GROUP_RANK[b.group];
+        ga = ga === undefined ? 9 : ga; gb = gb === undefined ? 9 : gb;
+        if (ga !== gb) { return ga - gb; }
+        return a.record_id < b.record_id ? -1 : (a.record_id > b.record_id ? 1 : 0);
+      });
+      S.records = recs;
+      S.byId = {};
+      recs.forEach(function (x, i) { S.byId[x.record_id] = i; });
+      S.decisions = (r.data.decisions && typeof r.data.decisions === 'object') ? r.data.decisions : {};
+      S.exportStatus = r.data.export || null;
+      renderExport();
+      if (r.data.banner) { var b = $('redbanner'); txt(b, String(r.data.banner)); b.classList.remove('hidden'); }
+      if (!recs.length) { fatal('The corpus has no records.'); return; }
+      var hid = decodeURIComponent(location.hash.slice(1));
+      var start = S.byId[hid];
+      if (start === undefined) {
+        start = 0;
+        for (var i = 0; i < recs.length; i++) { if (!isDecided(recs[i].record_id)) { start = i; break; } }
+      }
+      loadRecord(start);
+      if (VP.fig === '1' && cur() && cur().figure && $('figov').classList.contains('hidden')) { openFigure(); }
+      if (VP.probe === '1') { setTimeout(probeLayout, 300); }
+    }, function () { fatal('Could not reach the server.'); });
+  }
+
+  start();
+}());
+</script>
+</body>
+</html>

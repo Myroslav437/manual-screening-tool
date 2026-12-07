@@ -1,0 +1,30 @@
+{
+ "url": "https://api.semanticscholar.org/graph/v1/paper/batch?fields=title,abstract,authors,year,venue,publicationVenue,externalIds,openAccessPdf,publicationTypes",
+ "final_url": "https://api.semanticscholar.org/graph/v1/paper/batch?fields=title,abstract,authors,year,venue,publicationVenue,externalIds,openAccessPdf,publicationTypes",
+ "http_status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-amzn-waf-action": null,
+  "cf-mitigated": null,
+  "retry-after": null
+ },
+ "fetched_at": "2026-12-04T12:22:14Z",
+ "sha256": "d57f6a9153c7f8a0ed4a665ffe885445bdf2723bbe46b06bb0d75db2516e421b",
+ "classification": "OK",
+ "record_id": "R0164",
+ "source": "semanticscholar",
+ "method": "POST",
+ "accept": "application/json",
+ "request_sha256": "468e3a9cdb415caaf4ade197e383475e70b3f2b07ab6e4287c6bdfec6d70f67d",
+ "user_agent": "dva-sota-screening/1.0",
+ "bytes": 2761,
+ "redirect_chain": [
+  {
+   "url": "https://api.semanticscholar.org/graph/v1/paper/batch?fields=title,abstract,authors,year,venue,publicationVenue,externalIds,openAccessPdf,publicationTypes",
+   "status": 200,
+   "error": null
+  }
+ ],
+ "meta_refresh": null,
+ "error": null
+}

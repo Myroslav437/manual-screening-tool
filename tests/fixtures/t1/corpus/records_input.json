@@ -1,0 +1,122 @@
+[
+ {
+  "record_id": "X0006",
+  "group": "screening",
+  "source_file": "Synthetic_T1.xlsx",
+  "sheet": "Synthetic",
+  "row": 8,
+  "file_fields": {
+   "title": "Sixth fixture title",
+   "abstract": "OpenAlex filler six.",
+   "year": "2024",
+   "venue": "Proc. ACM Fixture",
+   "doi": "10.1145/t1.x0006",
+   "url": "https://doi.org/10.1145/t1.x0006"
+  }
+ },
+ {
+  "record_id": "X0003",
+  "group": "spotcheck",
+  "source_file": "Synthetic_T1.xlsx",
+  "sheet": "Synthetic",
+  "row": 5,
+  "file_fields": {
+   "title": "Third fixture title",
+   "abstract": "Placeholder file abstract three with a dashboard term.",
+   "year": "2021",
+   "venue": "Proc. Fixtures",
+   "doi": "10.1016/t1.x0003",
+   "url": "https://doi.org/10.1016/t1.x0003"
+  }
+ },
+ {
+  "record_id": "X0008",
+  "group": "screening",
+  "source_file": "Synthetic_T1.xlsx",
+  "sheet": "Synthetic",
+  "row": 10,
+  "file_fields": {
+   "title": "Eighth fixture title",
+   "abstract": "Placeholder file abstract eight.",
+   "year": "2019",
+   "venue": "Fixture Letters",
+   "doi": "10.3390/t1.x0008",
+   "url": "https://doi.org/10.3390/t1.x0008"
+  }
+ },
+ {
+  "record_id": "X0005",
+  "group": "screening",
+  "source_file": "Synthetic_T1.xlsx",
+  "sheet": "Synthetic",
+  "row": 7,
+  "file_fields": {
+   "title": "Fifth fixture title",
+   "abstract": "Abstract: Arxiv filler abstract five with sensor data.",
+   "year": "2025",
+   "venue": "arXiv",
+   "doi": "10.48550/arXiv.2501.00005",
+   "url": "https://doi.org/10.48550/arXiv.2501.00005"
+  }
+ },
+ {
+  "record_id": "X0002",
+  "group": "shared",
+  "source_file": "Synthetic_T1.xlsx",
+  "sheet": "Synthetic",
+  "row": 4,
+  "file_fields": {
+   "title": "Second fixture title",
+   "abstract": "Filler text from an index & a x < y \"quoted\" segment.",
+   "year": "2023",
+   "venue": "Fixture Transactions",
+   "doi": "10.1109/t1.x0002",
+   "url": "https://doi.org/10.1109/t1.x0002"
+  }
+ },
+ {
+  "record_id": "X0007",
+  "group": "screening",
+  "source_file": "Synthetic_T1.xlsx",
+  "sheet": "Synthetic",
+  "row": 9,
+  "file_fields": {
+   "title": "Seventh fixture title",
+   "abstract": null,
+   "year": "2023",
+   "venue": "Fixture Lecture Notes",
+   "doi": "10.1007/t1.x0007",
+   "url": "https://doi.org/10.1007/t1.x0007"
+  }
+ },
+ {
+  "record_id": "X0004",
+  "group": "spotcheck",
+  "source_file": "Synthetic_T1.xlsx",
+  "sheet": "Synthetic",
+  "row": 6,
+  "file_fields": {
+   "title": "Fourth fixture title",
+   "abstract": null,
+   "year": "2020",
+   "venue": null,
+   "doi": null,
+   "url": "https://www.scopus.com/inward/record.uri?eid=2-s2.0-0000"
+  }
+ },
+ {
+  "record_id": "X0001",
+  "group": "shared",
+  "source_file": "Synthetic_T1.xlsx",
+  "sheet": "Synthetic",
+  "row": 3,
+  "file_fields": {
+   "title": "Synthetic record one: a fixture title",
+   "abstract": "Filler sentence one about a fixture.\n\nFiller sentence two with a time series term.",
+   "year": "2024",
+   "venue": "Journal of Fixtures",
+   "doi": "10.5555/t1.x0001",
+   "url": "https://doi.org/10.5555/t1.x0001"
+  }
+ }
+]

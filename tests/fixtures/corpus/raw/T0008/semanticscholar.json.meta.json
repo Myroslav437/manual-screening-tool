@@ -1,0 +1,14 @@
+{
+ "url": "https://api.semanticscholar.org/graph/v1/paper/DOI:10.5555/fixture.t0008",
+ "final_url": "https://api.semanticscholar.org/graph/v1/paper/DOI:10.5555/fixture.t0008",
+ "http_status": 200,
+ "headers": {
+  "content-type": "application/json; charset=utf-8",
+  "x-amzn-waf-action": null,
+  "cf-mitigated": null,
+  "retry-after": null
+ },
+ "fetched_at": "2026-12-04T00:00:00Z",
+ "sha256": "6a0328e1fabc67789a1805f5742f8befed339b83fd945e4869e029a9de2cc99b",
+ "classification": "OK"
+}

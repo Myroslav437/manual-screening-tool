@@ -1,0 +1,16 @@
+{
+ "source_url": "https://repo.example.org/x0004.pdf",
+ "source_version": null,
+ "page": 1,
+ "dpi": 130,
+ "caption_bbox": [
+  72.0,
+  500.0,
+  540.0,
+  520.0
+ ],
+ "caption": null,
+ "pdf_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+ "pymupdf_version": "1.28.2",
+ "png_sha256": "c8b139c2e70b9ac774a0147d8ba6c65f84259a1ea51342d560e210ec23155765"
+}

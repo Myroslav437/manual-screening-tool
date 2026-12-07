@@ -1,0 +1,959 @@
+{
+ "built_at": "2026-12-04T00:00:00Z",
+ "records": [
+  {
+   "record_id": "C0001",
+   "group": "shared",
+   "order": 1,
+   "file_fields": {
+    "title": "Synthetic fixture title with CO2 & more",
+    "abstract": "Filler sentence about visual analytics.",
+    "year": "2023",
+    "venue": "Journal of Synthetic Fixtures",
+    "doi": "10.5555/C1.0001",
+    "url": "https://doi.org/10.5555/C1.0001"
+   },
+   "fields": {
+    "title": {
+     "value": "Synthetic fixture title with CO2 & more",
+     "source": "crossref",
+     "url": "https://api.crossref.org/works/10.5555/C1.0001",
+     "raw_path": "raw/C0001/crossref.json",
+     "pointer": "$.message.title[0]",
+     "transforms": [
+      "kind:jats",
+      "parse_jats",
+      "inline_unwrapped"
+     ],
+     "text_sha256": "c88b599997ea6f02f9ee346561386b20723219663021f91fffbcc07a94dfe3c0",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0001"
+    },
+    "abstract": {
+     "value": "Background: Filler sentence about visual analytics with a formula x2 and a < sign.\n\nResults: Second paragraph with \\alpha + \\beta in TeX form.",
+     "source": "crossref",
+     "url": "https://api.crossref.org/works/10.5555/C1.0001",
+     "raw_path": "raw/C0001/crossref.json",
+     "pointer": "$.message.abstract",
+     "transforms": [
+      "kind:jats",
+      "parse_jats",
+      "block_to_paragraph",
+      "math_mathml",
+      "math_tex",
+      "abstract_title_removed",
+      "section_title",
+      "whitespace_collapsed"
+     ],
+     "text_sha256": "3a71b808b0ae0b4cd2c3c295bd39ce4c09b50ef93554fd66b5bed115a24ef1fb",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0001"
+    },
+    "authors": {
+     "value": [
+      {
+       "family": "Fixture",
+       "given": "Ada"
+      },
+      {
+       "family": "Synthetic Consortium",
+       "given": null
+      },
+      {
+       "family": "Zed Example",
+       "given": "Bo"
+      }
+     ],
+     "source": "crossref",
+     "url": "https://api.crossref.org/works/10.5555/C1.0001",
+     "raw_path": "raw/C0001/crossref.json",
+     "pointer": "$.message.author",
+     "transforms": [
+      "author_family_given_or_name",
+      "whitespace_collapsed"
+     ],
+     "text_sha256": "7fe02a4ab1972cab815be109ff9381bcffe672e12d870295bda743b12dc0f9dd",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0001"
+    },
+    "year": {
+     "value": 2023,
+     "source": "crossref",
+     "url": "https://api.crossref.org/works/10.5555/C1.0001",
+     "raw_path": "raw/C0001/crossref.json",
+     "pointer": "$.message.published.date-parts[0][0]",
+     "transforms": [],
+     "text_sha256": "d398b29d3dbbb9bf201d4c7e1c19ff9d43c15fd45a0cec46fbe9885ec3f6e97f",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0001"
+    },
+    "venue": {
+     "value": "Journal of Synthetic Fixtures",
+     "source": "crossref",
+     "url": "https://api.crossref.org/works/10.5555/C1.0001",
+     "raw_path": "raw/C0001/crossref.json",
+     "pointer": "$.message.container-title[0]",
+     "transforms": [
+      "kind:jats",
+      "parse_jats"
+     ],
+     "text_sha256": "c47181778c106f8c4ca1c86118ff882c813c846400a0f6ab627a0d7042afb4e1",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0001"
+    },
+    "doi": {
+     "value": "10.5555/C1.0001",
+     "source": "crossref",
+     "url": "https://api.crossref.org/works/10.5555/C1.0001",
+     "raw_path": "raw/C0001/crossref.json",
+     "pointer": "$.message.DOI",
+     "transforms": [],
+     "text_sha256": "42c658bf71627dc886c9cd8d66b5af0693932d7460feeda4dcb498335bf4e29a",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0001"
+    }
+   },
+   "abstract_state": "web",
+   "file_comparison": {
+    "abstract": "minor",
+    "classes": [
+     "whitespace"
+    ],
+    "spans": []
+   },
+   "links": {
+    "doi_url": "https://doi.org/10.5555/C1.0001",
+    "landing_url": null,
+    "oa_pdf_url": "https://repository.example.org/c0001.pdf",
+    "arxiv_url": null,
+    "file_url": "https://doi.org/10.5555/C1.0001",
+    "status": "VERIFIED_PUBLISHER",
+    "verifier": "VF-c1-C0001"
+   },
+   "figure": {
+    "source_url": "https://repository.example.org/c0001.pdf",
+    "source_version": null,
+    "page": 2,
+    "dpi": 130,
+    "caption_bbox": [
+     72.0,
+     300.0,
+     540.0,
+     330.0
+    ],
+    "caption": null,
+    "pdf_sha256": "7e65a25c513fecdd155e495c117f622a9ce00e35bef63b9b74048160c46b49ce",
+    "pymupdf_version": "1.28.2",
+    "png_sha256": "d70102d681737e33d9da908f52a5d06c689ab61511e021bdfb4e2803526635e3",
+    "png": "figures/C0001/fig1.png",
+    "status": "VERIFIED_PUBLISHER",
+    "verifier": "VF-c1-C0001"
+   },
+   "facts": {
+    "type": "journal-article",
+    "venue": "Journal of Synthetic Fixtures",
+    "year": 2023,
+    "arxiv_only": false,
+    "abstract_basis": "version_of_record",
+    "abstract_status": "VERIFIED_PUBLISHER",
+    "file_comparison": "minor",
+    "figure": "OA PDF p. 2"
+   }
+  },
+  {
+   "record_id": "C0002",
+   "group": "shared",
+   "order": 2,
+   "file_fields": {
+    "title": "Europe fixture title: double escaped",
+    "abstract": "Filler text on time series.",
+    "year": "2022",
+    "venue": "Fixture Letters",
+    "doi": "10.5555/c1.0002",
+    "url": "https://doi.org/10.5555/c1.0002"
+   },
+   "fields": {
+    "title": {
+     "value": "Europe fixture title: double escaped",
+     "source": "europepmc",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
+     "raw_path": "raw/C0002/europepmc.json",
+     "pointer": "$.resultList.result[0].title",
+     "transforms": [
+      "parse_html",
+      "double_escaped_tags_removed"
+     ],
+     "text_sha256": "c2e377029824effd978d12cab09f50557944bc3d29dbe008e9a9029e993d1315",
+     "basis": "publisher_supplied_index",
+     "status": "VERIFIED_INDEX",
+     "verifier": "VT-c1-C0002"
+    },
+    "abstract": {
+     "value": "Purpose: Filler text on time series and dashboards.\n\nMethods: More filler with H2O and a non-breaking space.",
+     "source": "europepmc",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
+     "raw_path": "raw/C0002/europepmc.json",
+     "pointer": "$.resultList.result[0].abstractText",
+     "transforms": [
+      "parse_html",
+      "inline_unwrapped",
+      "section_title",
+      "whitespace_collapsed"
+     ],
+     "text_sha256": "d7d83098e5a525b00a07753d15dde215cf5928a3a8771f75b3b4e0e28eab459b",
+     "basis": "publisher_supplied_index",
+     "status": "VERSIONS_DIFFER",
+     "verifier": "RV-c1-C0002"
+    },
+    "authors": {
+     "value": [
+      {
+       "family": "Testova",
+       "given": "Ina"
+      },
+      {
+       "family": "Fixture Study Group",
+       "given": ""
+      }
+     ],
+     "source": "europepmc",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
+     "raw_path": "raw/C0002/europepmc.json",
+     "pointer": "$.resultList.result[0].authorList.author",
+     "transforms": [],
+     "text_sha256": "d80d9c6339d3800bdd33da29d42ebb904577eea07cb8f24aa5469371aab95d9d",
+     "basis": "publisher_supplied_index",
+     "status": "VERIFIED_INDEX",
+     "verifier": "VT-c1-C0002"
+    },
+    "year": {
+     "value": 2022,
+     "source": "europepmc",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
+     "raw_path": "raw/C0002/europepmc.json",
+     "pointer": "$.resultList.result[0].pubYear",
+     "transforms": [
+      "int"
+     ],
+     "text_sha256": "b1ab1e892617f210425f658cf1d361b5489028c8771b56d845fe1c62c1fbc8b0",
+     "basis": "publisher_supplied_index",
+     "status": "VERIFIED_INDEX",
+     "verifier": "VT-c1-C0002"
+    },
+    "venue": {
+     "value": "Fixture Letters",
+     "source": "europepmc",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
+     "raw_path": "raw/C0002/europepmc.json",
+     "pointer": "$.resultList.result[0].journalInfo.journal.title",
+     "transforms": [],
+     "text_sha256": "4a500599232a5aefba1068dbdf8316f5ab35d46274eafcdbfabb823656ce80a3",
+     "basis": "publisher_supplied_index",
+     "status": "VERIFIED_INDEX",
+     "verifier": "VT-c1-C0002"
+    },
+    "doi": {
+     "value": "10.5555/c1.0002",
+     "source": "europepmc",
+     "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
+     "raw_path": "raw/C0002/europepmc.json",
+     "pointer": "$.resultList.result[0].doi",
+     "transforms": [],
+     "text_sha256": "49271c539a31cf175a0733b0b932fee39f554e60757ffe403dd6bbe11a303358",
+     "basis": "publisher_supplied_index",
+     "status": "VERIFIED_INDEX",
+     "verifier": "VT-c1-C0002"
+    }
+   },
+   "abstract_state": "web",
+   "file_comparison": {
+    "abstract": "minor",
+    "classes": [
+     "whitespace"
+    ],
+    "spans": []
+   },
+   "links": {
+    "doi_url": "https://doi.org/10.5555/c1.0002",
+    "landing_url": null,
+    "oa_pdf_url": null,
+    "arxiv_url": null,
+    "file_url": "https://doi.org/10.5555/c1.0002",
+    "status": "VERIFIED_PUBLISHER",
+    "verifier": "VF-c1-C0002"
+   },
+   "figure": null,
+   "facts": {
+    "type": "journal-article",
+    "venue": "Fixture Letters",
+    "year": 2022,
+    "arxiv_only": false,
+    "abstract_basis": "publisher_supplied_index",
+    "abstract_status": "VERSIONS_DIFFER",
+    "file_comparison": "minor",
+    "figure": null
+   }
+  },
+  {
+   "record_id": "C0003",
+   "group": "spotcheck",
+   "order": 3,
+   "file_fields": {
+    "title": "OpenAlex fixture title",
+    "abstract": "Inverted index text.",
+    "year": "2021",
+    "venue": "",
+    "doi": "10.5555/c1.0003",
+    "url": "https://doi.org/10.5555/c1.0003"
+   },
+   "fields": {
+    "title": {
+     "value": "OpenAlex fixture title",
+     "source": "openalex",
+     "url": "https://api.openalex.org/works/doi:10.5555/c1.0003",
+     "raw_path": "raw/C0003/openalex.json",
+     "pointer": "$.title",
+     "transforms": [
+      "whitespace_collapsed"
+     ],
+     "text_sha256": "f4e6e985001a03638e4d12cb1d9eb8ca01c3cb14f693d2c7cfe1fb8465897486",
+     "basis": "index",
+     "status": "SINGLE_SOURCE",
+     "verifier": "VT-c1-C0003"
+    },
+    "abstract": {
+     "value": "Inverted index fixture text index & end.",
+     "source": "openalex",
+     "url": "https://api.openalex.org/works/doi:10.5555/c1.0003",
+     "raw_path": "raw/C0003/openalex.json",
+     "pointer": "$.abstract_inverted_index",
+     "transforms": [
+      "inverted_index_rebuilt",
+      "parse_html"
+     ],
+     "text_sha256": "bfe04536ae63278410c4345c7e051ade9e83699b1d178372d0450efb24db4136",
+     "basis": "index",
+     "status": "VERIFIED_INDEX",
+     "verifier": "VT-c1-C0003"
+    },
+    "authors": {
+     "value": [
+      {
+       "family": "Example",
+       "given": "Lin"
+      },
+      {
+       "family": "Probe",
+       "given": "Mira van"
+      }
+     ],
+     "source": "openalex",
+     "url": "https://api.openalex.org/works/doi:10.5555/c1.0003",
+     "raw_path": "raw/C0003/openalex.json",
+     "pointer": "$.authorships[*].raw_author_name|author.display_name",
+     "transforms": [
+      "last_token_family"
+     ],
+     "text_sha256": "7a23650600842c71d29b326f62f91a64cd67eea6a33359b3dfc512e6d2dbb943",
+     "basis": "index",
+     "status": "VERIFIED_INDEX",
+     "verifier": "VT-c1-C0003"
+    },
+    "year": {
+     "value": 2021,
+     "source": "openalex",
+     "url": "https://api.openalex.org/works/doi:10.5555/c1.0003",
+     "raw_path": "raw/C0003/openalex.json",
+     "pointer": "$.publication_year",
+     "transforms": [],
+     "text_sha256": "1bea20e1df19b12013976de2b5e0e3d1fb4ba088b59fe53642c324298b21ffd9",
+     "basis": "index",
+     "status": "VERIFIED_INDEX",
+     "verifier": "VT-c1-C0003"
+    },
+    "venue": {
+     "value": "Open Fixture Proceedings",
+     "source": "openalex",
+     "url": "https://api.openalex.org/works/doi:10.5555/c1.0003",
+     "raw_path": "raw/C0003/openalex.json",
+     "pointer": "$.primary_location.source.display_name",
+     "transforms": [],
+     "text_sha256": "e8c97b86a528b94b216d8368eff317c8dd064781ceb5b51fe1ef8c69887372ad",
+     "basis": "index",
+     "status": "UNVERIFIED",
+     "verifier": null
+    },
+    "doi": {
+     "value": "10.5555/c1.0003",
+     "source": "openalex",
+     "url": "https://api.openalex.org/works/doi:10.5555/c1.0003",
+     "raw_path": "raw/C0003/openalex.json",
+     "pointer": "$.doi",
+     "transforms": [],
+     "text_sha256": "4c95472e504eeb366e82ebfc49479ff01725397f3f7054e4561476f111f823f6",
+     "basis": "index",
+     "status": "VERIFIED_INDEX",
+     "verifier": "VT-c1-C0003"
+    }
+   },
+   "abstract_state": "web",
+   "file_comparison": {
+    "abstract": "minor",
+    "classes": [
+     "whitespace"
+    ],
+    "spans": []
+   },
+   "links": {
+    "doi_url": "https://doi.org/10.5555/c1.0003",
+    "landing_url": null,
+    "oa_pdf_url": null,
+    "arxiv_url": null,
+    "file_url": "https://doi.org/10.5555/c1.0003",
+    "status": "VERIFIED_PUBLISHER",
+    "verifier": "VF-c1-C0003"
+   },
+   "figure": null,
+   "facts": {
+    "type": "journal-article",
+    "venue": "Open Fixture Proceedings",
+    "year": 2021,
+    "arxiv_only": false,
+    "abstract_basis": "index",
+    "abstract_status": "VERIFIED_INDEX",
+    "file_comparison": "minor",
+    "figure": null
+   }
+  },
+  {
+   "record_id": "C0004",
+   "group": "spotcheck",
+   "order": 4,
+   "file_fields": {
+    "title": "Publisher fixture title & ampersand",
+    "abstract": "JSON-LD abstract with bold text.",
+    "year": "2020",
+    "venue": "Fixture Transactions",
+    "doi": "10.5555/C1.0004",
+    "url": "https://doi.org/10.5555/C1.0004"
+   },
+   "fields": {
+    "title": {
+     "value": "Publisher fixture title & ampersand",
+     "source": "publisher",
+     "url": "https://publisher.example.org/c0004",
+     "raw_path": "raw/C0004/publisher.html",
+     "pointer": "(//meta[@name='citation_title'])[1]/@content",
+     "transforms": [],
+     "text_sha256": "2a47a918607937d9c9bacbffc36b236faa86f9e15a4cb734b140620f43c5355a",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0004"
+    },
+    "abstract": {
+     "value": "JSON-LD abstract with bold text & entity.\n\nSecond paragraph.",
+     "source": "publisher",
+     "url": "https://publisher.example.org/c0004",
+     "raw_path": "raw/C0004/publisher.html",
+     "pointer": "(//script[@type='application/ld+json'])[1]#$['@graph'][1].description",
+     "transforms": [
+      "parse_html",
+      "block_to_paragraph",
+      "inline_unwrapped"
+     ],
+     "text_sha256": "7c25593fa68094578f6b4c6e142ae0f6c90b35b32b57936decc996fd2a964bc4",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0004"
+    },
+    "authors": {
+     "value": [
+      {
+       "family": "Quill",
+       "given": "Rosa"
+      },
+      {
+       "family": "Stone",
+       "given": "Theo"
+      }
+     ],
+     "source": "publisher",
+     "url": "https://publisher.example.org/c0004",
+     "raw_path": "raw/C0004/publisher.html",
+     "pointer": "//meta[@name='citation_author']/@content",
+     "transforms": [
+      "whitespace_collapsed",
+      "split_family_given_at_comma"
+     ],
+     "text_sha256": "1ea534fdb921f97edcb6c8f66d65b14cbc787d5a82f9e50c072068c21eef68e7",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0004"
+    },
+    "year": {
+     "value": 2020,
+     "source": "publisher",
+     "url": "https://publisher.example.org/c0004",
+     "raw_path": "raw/C0004/publisher.html",
+     "pointer": "(//meta[@name='citation_publication_date'])[1]/@content",
+     "transforms": [
+      "year_from_date"
+     ],
+     "text_sha256": "73a2af8864fc500fa49048bf3003776c19938f360e56bd03663866fb3087884a",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0004"
+    },
+    "venue": {
+     "value": "Fixture Transactions",
+     "source": "publisher",
+     "url": "https://publisher.example.org/c0004",
+     "raw_path": "raw/C0004/publisher.html",
+     "pointer": "(//meta[@name='citation_journal_title'])[1]/@content",
+     "transforms": [
+      "whitespace_collapsed"
+     ],
+     "text_sha256": "f45a8e88326fcd2f701723c86dbf6c6f28cd61b137dc3f39c14bac10af5afbd4",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0004"
+    },
+    "doi": {
+     "value": "10.5555/c1.0004",
+     "source": "publisher",
+     "url": "https://publisher.example.org/c0004",
+     "raw_path": "raw/C0004/publisher.html",
+     "pointer": "(//meta[@name='citation_doi'])[1]/@content",
+     "transforms": [
+      "doi_normalised"
+     ],
+     "text_sha256": "06a5f56366cd388c211ca63302072939a2e3f84f7c114ecd882c1ebf22c7a9c3",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0004"
+    }
+   },
+   "abstract_state": "web",
+   "file_comparison": {
+    "abstract": "minor",
+    "classes": [
+     "whitespace"
+    ],
+    "spans": []
+   },
+   "links": {
+    "doi_url": "https://doi.org/10.5555/c1.0004",
+    "landing_url": null,
+    "oa_pdf_url": null,
+    "arxiv_url": null,
+    "file_url": "https://doi.org/10.5555/C1.0004",
+    "status": "VERIFIED_PUBLISHER",
+    "verifier": "VF-c1-C0004"
+   },
+   "figure": null,
+   "facts": {
+    "type": "journal-article",
+    "venue": "Fixture Transactions",
+    "year": 2020,
+    "arxiv_only": false,
+    "abstract_basis": "version_of_record",
+    "abstract_status": "VERIFIED_PUBLISHER",
+    "file_comparison": "minor",
+    "figure": null
+   }
+  },
+  {
+   "record_id": "C0005",
+   "group": "screening",
+   "order": 5,
+   "file_fields": {
+    "title": "An arXiv fixture title wrapped over two lines",
+    "abstract": null,
+    "year": "2025",
+    "venue": null,
+    "doi": "10.48550/arXiv.2501.00001",
+    "url": "https://arxiv.org/abs/2501.00001"
+   },
+   "fields": {
+    "title": {
+     "value": "An arXiv fixture title wrapped over two lines",
+     "source": "arxiv",
+     "url": "https://export.arxiv.org/api/query?id_list=2501.00001",
+     "raw_path": "raw/C0005/arxiv.xml",
+     "pointer": "/atom:feed/atom:entry[1]/atom:title",
+     "transforms": [
+      "parse_xml",
+      "whitespace_collapsed"
+     ],
+     "text_sha256": "14246ac116eb534d14f74f7a27cc997a7b82d2a43889b26102d6525493b56750",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0005"
+    },
+    "abstract": {
+     "value": "A synthetic summary with $\\mathcal{O}(n)$ TeX and <tags> as text. Wrapped line continues here.",
+     "source": "arxiv",
+     "url": "https://export.arxiv.org/api/query?id_list=2501.00001",
+     "raw_path": "raw/C0005/arxiv.xml",
+     "pointer": "/atom:feed/atom:entry[1]/atom:summary",
+     "transforms": [
+      "parse_xml",
+      "whitespace_collapsed"
+     ],
+     "text_sha256": "5fe1679e97e4f51cf967d5157301a0fcc5fc048543ad391e96331af294bde5e0",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0005"
+    },
+    "authors": {
+     "value": [
+      {
+       "family": "Placeholder",
+       "given": "Uma"
+      },
+      {
+       "family": "Sample Jr.",
+       "given": "Victor"
+      }
+     ],
+     "source": "arxiv",
+     "url": "https://export.arxiv.org/api/query?id_list=2501.00001",
+     "raw_path": "raw/C0005/arxiv.xml",
+     "pointer": "/atom:feed/atom:entry[1]/atom:author/atom:name",
+     "transforms": [
+      "parse_xml",
+      "name_split_last_word"
+     ],
+     "text_sha256": "e42c5842074f4112bdf8f9e4f19c9a80e5e478f8330fc770903cc203c60a7fcb",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0005"
+    },
+    "year": {
+     "value": "2025",
+     "source": "arxiv",
+     "url": "https://export.arxiv.org/api/query?id_list=2501.00001",
+     "raw_path": "raw/C0005/arxiv.xml",
+     "pointer": "/atom:feed/atom:entry[1]/atom:published",
+     "transforms": [
+      "parse_xml",
+      "year_from_date"
+     ],
+     "text_sha256": "b2b2f104d32c638903e151a9b20d6e27b41d8c0c84cf8458738f83ca2f1dd744",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0005"
+    },
+    "venue": {
+     "value": "S2 Fixture Venue",
+     "source": "semanticscholar",
+     "url": "https://api.semanticscholar.org/graph/v1/paper/batch",
+     "raw_path": "raw/C0005/semanticscholar.json",
+     "pointer": "$[0].venue",
+     "transforms": [
+      "whitespace_collapsed"
+     ],
+     "text_sha256": "e22d4742ea719a83018d7e418a7b5d92d310561e49f43e8c8af89b503dcaaa46",
+     "basis": "index",
+     "status": "SINGLE_SOURCE",
+     "verifier": "VT-c1-C0005"
+    },
+    "doi": {
+     "value": "10.48550/arXiv.2501.00001",
+     "source": "semanticscholar",
+     "url": "https://api.semanticscholar.org/graph/v1/paper/batch",
+     "raw_path": "raw/C0005/semanticscholar.json",
+     "pointer": "$[0].externalIds.DOI",
+     "transforms": [],
+     "text_sha256": "d3b76c43283b4623b052b8bbc2d0ab5a25c4bf0c43e34191a9c918403a938f57",
+     "basis": "index",
+     "status": "VERIFIED_INDEX",
+     "verifier": "VT-c1-C0005"
+    }
+   },
+   "abstract_state": "web",
+   "file_comparison": {
+    "abstract": "minor",
+    "classes": [
+     "whitespace"
+    ],
+    "spans": []
+   },
+   "links": {
+    "doi_url": "https://doi.org/10.48550/arXiv.2501.00001",
+    "landing_url": null,
+    "oa_pdf_url": null,
+    "arxiv_url": "https://arxiv.org/abs/2501.00001",
+    "file_url": "https://arxiv.org/abs/2501.00001",
+    "status": "VERIFIED_PUBLISHER",
+    "verifier": "VF-c1-C0005"
+   },
+   "figure": null,
+   "facts": {
+    "type": "journal-article",
+    "venue": "S2 Fixture Venue",
+    "year": 2025,
+    "arxiv_only": true,
+    "abstract_basis": "version_of_record",
+    "abstract_status": "VERIFIED_PUBLISHER",
+    "file_comparison": "minor",
+    "figure": null
+   }
+  },
+  {
+   "record_id": "C0006",
+   "group": "screening",
+   "order": 6,
+   "file_fields": {
+    "title": "File-only fixture record title",
+    "abstract": "File-only   synthetic abstract text.",
+    "year": "2019",
+    "venue": null,
+    "doi": "10.5555/c1.0006",
+    "url": "https://doi.org/10.5555/c1.0006"
+   },
+   "fields": {
+    "title": {
+     "value": "File-only fixture record title",
+     "source": "crossref",
+     "url": "https://api.crossref.org/works/10.5555/c1.0006",
+     "raw_path": "raw/C0006/crossref.json",
+     "pointer": "$.message.title[0]",
+     "transforms": [
+      "kind:jats",
+      "parse_jats"
+     ],
+     "text_sha256": "aa97a67363f8939f18b53fcae695cf3164b3c9246a953afd40bf947cb457ba76",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0006"
+    },
+    "abstract": {
+     "value": "File-only   synthetic abstract text.",
+     "source": "screening file (Milad's export)",
+     "url": null,
+     "raw_path": null,
+     "pointer": "records_input.json:C0006.file_fields.abstract",
+     "transforms": [],
+     "text_sha256": "2be8408b6ec743fc723358f531cf3971a191bf52ff3b531a70c7a0d4dc440169",
+     "basis": "file",
+     "status": "FILE_ONLY",
+     "verifier": null
+    },
+    "authors": {
+     "value": null,
+     "source": null,
+     "url": null,
+     "raw_path": null,
+     "pointer": null,
+     "transforms": [],
+     "text_sha256": null,
+     "basis": null,
+     "status": "NOT_FOUND",
+     "verifier": null
+    },
+    "year": {
+     "value": "2019",
+     "source": "screening file (Milad's export)",
+     "url": null,
+     "raw_path": null,
+     "pointer": "records_input.json:C0006.file_fields.year",
+     "transforms": [],
+     "text_sha256": "023e33504ab909cf87a6f4e4e545090e40bdc0a2153e5b68b19f7fad2b737904",
+     "basis": "file",
+     "status": "FILE_ONLY",
+     "verifier": null
+    },
+    "venue": {
+     "value": null,
+     "source": null,
+     "url": null,
+     "raw_path": null,
+     "pointer": null,
+     "transforms": [],
+     "text_sha256": null,
+     "basis": null,
+     "status": "NOT_FOUND",
+     "verifier": null
+    },
+    "doi": {
+     "value": "10.5555/c1.0006",
+     "source": "crossref",
+     "url": "https://api.crossref.org/works/10.5555/c1.0006",
+     "raw_path": "raw/C0006/crossref.json",
+     "pointer": "$.message.DOI",
+     "transforms": [],
+     "text_sha256": "dbb4bd4e254b3c86354f307d079f74edc2ff5e663303bafc6024e915f6f01a6e",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0006"
+    }
+   },
+   "abstract_state": "FILE_ONLY",
+   "file_comparison": {
+    "abstract": "n/a",
+    "classes": [],
+    "spans": []
+   },
+   "links": {
+    "doi_url": "https://doi.org/10.5555/c1.0006",
+    "landing_url": null,
+    "oa_pdf_url": null,
+    "arxiv_url": null,
+    "file_url": "https://doi.org/10.5555/c1.0006",
+    "status": "VERIFIED_PUBLISHER",
+    "verifier": "VF-c1-C0006"
+   },
+   "figure": null,
+   "facts": {
+    "type": "journal-article",
+    "venue": null,
+    "year": 2019,
+    "arxiv_only": false,
+    "abstract_basis": "file",
+    "abstract_status": "FILE_ONLY",
+    "file_comparison": "n/a",
+    "figure": null
+   }
+  },
+  {
+   "record_id": "C0007",
+   "group": "screening",
+   "order": 7,
+   "file_fields": {
+    "title": "DataCite fixture title",
+    "abstract": "Leading label dash text.",
+    "year": "2018",
+    "venue": "Fixture Repository Series",
+    "doi": "10.5555/c1.0007",
+    "url": "https://doi.org/10.5555/c1.0007"
+   },
+   "fields": {
+    "title": {
+     "value": "DataCite fixture title",
+     "source": "datacite",
+     "url": "https://api.datacite.org/dois/10.5555/c1.0007",
+     "raw_path": "raw/C0007/datacite.json",
+     "pointer": "$.data.attributes.titles[0].title",
+     "transforms": [
+      "kind:text"
+     ],
+     "text_sha256": "a97a565248ed3caae439b3ff23e0b041a0100a4f46a8532bf6bcedc66de6d02d",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0007"
+    },
+    "abstract": {
+     "value": "Leading label dash text with a tag.",
+     "source": "datacite",
+     "url": "https://api.datacite.org/dois/10.5555/c1.0007",
+     "raw_path": "raw/C0007/datacite.json",
+     "pointer": "$.data.attributes.descriptions[0].description",
+     "transforms": [
+      "kind:html",
+      "parse_html",
+      "inline_unwrapped",
+      "abstract_label_removed"
+     ],
+     "text_sha256": "6989032f205213a8d85c94e87f08a54afb39c951c175553ba33d815d0a4b5235",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0007"
+    },
+    "authors": {
+     "value": [
+      {
+       "family": "Wren",
+       "given": "Ola"
+      }
+     ],
+     "source": "datacite",
+     "url": "https://api.datacite.org/dois/10.5555/c1.0007",
+     "raw_path": "raw/C0007/datacite.json",
+     "pointer": "$.data.attributes.creators",
+     "transforms": [
+      "author_familyName_givenName_or_name"
+     ],
+     "text_sha256": "ac7b0ca6fbb741c992dd87da23f9cb1c093fff555e9bf3cd8035551e70548d82",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0007"
+    },
+    "year": {
+     "value": 2018,
+     "source": "datacite",
+     "url": "https://api.datacite.org/dois/10.5555/c1.0007",
+     "raw_path": "raw/C0007/datacite.json",
+     "pointer": "$.data.attributes.publicationYear",
+     "transforms": [
+      "int"
+     ],
+     "text_sha256": "152e69cf3c8e76c8d8b0aed924ddd1708e4c68624611af33d52c2c2814dd5df9",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0007"
+    },
+    "venue": {
+     "value": "Fixture Repository Series",
+     "source": "datacite",
+     "url": "https://api.datacite.org/dois/10.5555/c1.0007",
+     "raw_path": "raw/C0007/datacite.json",
+     "pointer": "$.data.attributes.container.title",
+     "transforms": [
+      "kind:text"
+     ],
+     "text_sha256": "2f3572629e233b59342ec2b0ef0baa0dfb942f0a5ed997615ec8c45e4e946732",
+     "basis": "version_of_record",
+     "status": "UNVERIFIED_STALE",
+     "verifier": "VT-c1-C0007"
+    },
+    "doi": {
+     "value": "10.5555/c1.0007",
+     "source": "datacite",
+     "url": "https://api.datacite.org/dois/10.5555/c1.0007",
+     "raw_path": "raw/C0007/datacite.json",
+     "pointer": "$.data.attributes.doi",
+     "transforms": [],
+     "text_sha256": "6c22e5642e653556b4d45325b571945c75150c1a3c9e7f075fce918094739fb5",
+     "basis": "version_of_record",
+     "status": "VERIFIED_PUBLISHER",
+     "verifier": "VT-c1-C0007"
+    }
+   },
+   "abstract_state": "web",
+   "file_comparison": {
+    "abstract": "minor",
+    "classes": [
+     "whitespace"
+    ],
+    "spans": []
+   },
+   "links": {
+    "doi_url": "https://doi.org/10.5555/c1.0007",
+    "landing_url": null,
+    "oa_pdf_url": null,
+    "arxiv_url": null,
+    "file_url": "https://doi.org/10.5555/c1.0007",
+    "status": "VERIFIED_PUBLISHER",
+    "verifier": "VF-c1-C0007"
+   },
+   "figure": null,
+   "facts": {
+    "type": "journal-article",
+    "venue": "Fixture Repository Series",
+    "year": 2018,
+    "arxiv_only": false,
+    "abstract_basis": "version_of_record",
+    "abstract_status": "VERIFIED_PUBLISHER",
+    "file_comparison": "minor",
+    "figure": null
+   }
+  }
+ ]
+}

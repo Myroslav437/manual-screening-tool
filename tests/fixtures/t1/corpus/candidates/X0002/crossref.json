@@ -1,0 +1,41 @@
+{
+ "record_id": "X0002",
+ "source": "crossref",
+ "raw_path": "raw/X0002/crossref.json",
+ "raw_sha256": "60f2c0356fae6a9f69219b59b42fe05fe35bc49ecaacc7abcdcf9548177d799a",
+ "classification": "OK",
+ "identity": {
+  "matched_by": "doi",
+  "title_similarity": null
+ },
+ "fields": {
+  "title": {
+   "value": "Second fixture title",
+   "pointer": "$.title",
+   "transforms": []
+  },
+  "abstract": {
+   "value": "<jats:p>Markup filler text.</jats:p>",
+   "pointer": "$.abstract",
+   "transforms": [
+    "parse_jats",
+    "whitespace_collapsed"
+   ]
+  },
+  "type": {
+   "value": "proceedings-article",
+   "pointer": "$.type",
+   "transforms": []
+  },
+  "year": {
+   "value": 2023,
+   "pointer": "$.year",
+   "transforms": []
+  },
+  "doi": {
+   "value": "10.1109/t1.x0002",
+   "pointer": "$.doi",
+   "transforms": []
+  }
+ }
+}

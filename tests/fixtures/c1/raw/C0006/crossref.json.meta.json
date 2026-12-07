@@ -1,0 +1,14 @@
+{
+ "url": "https://api.crossref.org/works/10.5555/c1.0006",
+ "final_url": "https://api.crossref.org/works/10.5555/c1.0006",
+ "http_status": 200,
+ "headers": {
+  "content-type": "application/json; charset=utf-8",
+  "x-amzn-waf-action": null,
+  "cf-mitigated": null,
+  "retry-after": null
+ },
+ "fetched_at": "2026-12-04T00:00:00Z",
+ "sha256": "7ea4e003cfacd9ed725426910f079c5ebb6cd82ec04879bbf11767dac3e12158",
+ "classification": "OK"
+}

@@ -1,0 +1,35 @@
+{
+ "url": "https://doi.org/10.1007/s12650-026-01151-3",
+ "final_url": "https://link.springer.com/10.1007/s12650-026-01151-3",
+ "http_status": 200,
+ "headers": {
+  "content-type": "text/html; charset=utf-8",
+  "x-amzn-waf-action": null,
+  "cf-mitigated": null,
+  "retry-after": null
+ },
+ "fetched_at": "2026-12-04T12:14:03Z",
+ "sha256": "32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea",
+ "classification": "OK",
+ "record_id": "R0005",
+ "source": "publisher",
+ "method": "GET",
+ "accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
+ "request_sha256": null,
+ "user_agent": "dva-sota-screening/1.0",
+ "bytes": 3038,
+ "redirect_chain": [
+  {
+   "url": "https://doi.org/10.1007/s12650-026-01151-3",
+   "status": 302,
+   "error": null
+  },
+  {
+   "url": "https://link.springer.com/10.1007/s12650-026-01151-3",
+   "status": 200,
+   "error": null
+  }
+ ],
+ "meta_refresh": null,
+ "error": null
+}

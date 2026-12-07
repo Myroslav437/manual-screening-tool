@@ -1,0 +1,19 @@
+{
+ "record_id": "X0005",
+ "source": "datacite",
+ "raw_path": "raw/X0005/datacite.json",
+ "raw_sha256": "a2bef8137a8e20f05fc220c8720209e91419421a6b3c122bb3a05056a5999c37",
+ "classification": "OK",
+ "identity": {
+  "matched_by": "doi",
+  "title_similarity": null
+ },
+ "fields": {
+  "year": {
+   "value": 2025,
+   "pointer": "$.year",
+   "transforms": []
+  }
+ },
+ "rejected": []
+}

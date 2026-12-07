@@ -1,0 +1,30 @@
+{
+ "url": "https://api.openalex.org/works/doi:10.5281/zenodo.21616857",
+ "final_url": "https://api.openalex.org/works/doi:10.5281/zenodo.21616857",
+ "http_status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-amzn-waf-action": null,
+  "cf-mitigated": null,
+  "retry-after": null
+ },
+ "fetched_at": "2026-12-04T12:11:37Z",
+ "sha256": "d67ecfb17fa2119f4a4f378020b94dfa2594edfb1094c66ed1cf4fd96257955a",
+ "classification": "OK",
+ "record_id": "R0002",
+ "source": "openalex",
+ "method": "GET",
+ "accept": "application/json",
+ "request_sha256": null,
+ "user_agent": "dva-sota-screening/1.0",
+ "bytes": 27263,
+ "redirect_chain": [
+  {
+   "url": "https://api.openalex.org/works/doi:10.5281/zenodo.21616857",
+   "status": 200,
+   "error": null
+  }
+ ],
+ "meta_refresh": null,
+ "error": null
+}

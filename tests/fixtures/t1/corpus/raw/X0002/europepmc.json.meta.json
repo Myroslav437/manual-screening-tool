@@ -1,0 +1,14 @@
+{
+ "url": "https://europepmc.example.org/api/X0002",
+ "final_url": "https://europepmc.example.org/api/X0002",
+ "http_status": 200,
+ "headers": {
+  "content-type": "application/json",
+  "x-amzn-waf-action": null,
+  "cf-mitigated": null,
+  "retry-after": null
+ },
+ "fetched_at": "2026-12-04T12:00:00Z",
+ "sha256": "1dffe18223553fdbb519f965456c6033f5e8ece7a9fc66d3fd6535531279e766",
+ "classification": "OK"
+}

@@ -1,0 +1,37 @@
+{
+ "record_id": "X0001",
+ "round": 1,
+ "verifier": "VT-b1-r1",
+ "items": [
+  {
+   "field": "title",
+   "status": "VERIFIED_PUBLISHER",
+   "text_sha256": "69a77cad46e74f7bf56cd5e84550b3d76e69ab5b5904c23cdef18a6ae75e1769",
+   "evidence": "EVIDENCE-TOKEN-T1 (synthetic; must never reach corpus.json)"
+  },
+  {
+   "field": "abstract",
+   "status": "VERIFIED_PUBLISHER",
+   "text_sha256": "5599a2b8a1d458b66b471e2f16d688419f4477c4dca89960b1b1be3f6f6ae219",
+   "evidence": "EVIDENCE-TOKEN-T1 (synthetic; must never reach corpus.json)"
+  },
+  {
+   "field": "authors",
+   "status": "VERIFIED_INDEX",
+   "text_sha256": "e6f9f52eff1bce05f785fd161748abdd36b552ddfba822bc577aacfe2ef3c1de",
+   "evidence": "EVIDENCE-TOKEN-T1 (synthetic; must never reach corpus.json)"
+  },
+  {
+   "field": "year",
+   "status": "VERIFIED_PUBLISHER",
+   "text_sha256": "6557739a67283a8de383fc5c0997fbec7c5721a46f28f3235fc9607598d9016b",
+   "evidence": "EVIDENCE-TOKEN-T1 (synthetic; must never reach corpus.json)"
+  },
+  {
+   "field": "doi",
+   "status": "VERIFIED_PUBLISHER",
+   "text_sha256": "0eb6736f6456af83841fa2f57b046fdc5a38fc6d7f0e04106e03cf35492024ba",
+   "evidence": "EVIDENCE-TOKEN-T1 (synthetic; must never reach corpus.json)"
+  }
+ ]
+}

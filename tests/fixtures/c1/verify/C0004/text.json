@@ -1,0 +1,43 @@
+{
+ "record_id": "C0004",
+ "round": 1,
+ "verifier": "VT-c1-C0004",
+ "items": [
+  {
+   "field": "title",
+   "status": "VERIFIED_PUBLISHER",
+   "text_sha256": "2a47a918607937d9c9bacbffc36b236faa86f9e15a4cb734b140620f43c5355a",
+   "evidence": "fresh fetch sha256 match; display text contained"
+  },
+  {
+   "field": "abstract",
+   "status": "VERIFIED_PUBLISHER",
+   "text_sha256": "7c25593fa68094578f6b4c6e142ae0f6c90b35b32b57936decc996fd2a964bc4",
+   "evidence": "fresh fetch sha256 match; display text contained"
+  },
+  {
+   "field": "authors",
+   "status": "VERIFIED_PUBLISHER",
+   "text_sha256": "1ea534fdb921f97edcb6c8f66d65b14cbc787d5a82f9e50c072068c21eef68e7",
+   "evidence": "fresh fetch sha256 match; display text contained"
+  },
+  {
+   "field": "year",
+   "status": "VERIFIED_PUBLISHER",
+   "text_sha256": "73a2af8864fc500fa49048bf3003776c19938f360e56bd03663866fb3087884a",
+   "evidence": "fresh fetch sha256 match; display text contained"
+  },
+  {
+   "field": "venue",
+   "status": "VERIFIED_PUBLISHER",
+   "text_sha256": "f45a8e88326fcd2f701723c86dbf6c6f28cd61b137dc3f39c14bac10af5afbd4",
+   "evidence": "fresh fetch sha256 match; display text contained"
+  },
+  {
+   "field": "doi",
+   "status": "VERIFIED_PUBLISHER",
+   "text_sha256": "06a5f56366cd388c211ca63302072939a2e3f84f7c114ecd882c1ebf22c7a9c3",
+   "evidence": "fresh fetch sha256 match; display text contained"
+  }
+ ]
+}

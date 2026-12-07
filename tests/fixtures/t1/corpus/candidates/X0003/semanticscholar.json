@@ -1,0 +1,36 @@
+{
+ "record_id": "X0003",
+ "source": "semanticscholar",
+ "raw_path": "raw/X0003/semanticscholar.json",
+ "raw_sha256": "f808a2ad8aba2ba4cd67beb24475a875a4b39d173f3bea37665ded66cf0595d8",
+ "classification": "OK",
+ "identity": {
+  "matched_by": "doi",
+  "title_similarity": null
+ },
+ "fields": {
+  "title": {
+   "value": "Third fixture title",
+   "pointer": "$.title",
+   "transforms": []
+  },
+  "authors": {
+   "value": [
+    {
+     "family": "Ząbek",
+     "given": "Ola"
+    }
+   ],
+   "pointer": "$.authors",
+   "transforms": []
+  },
+  "type": {
+   "value": [
+    "JournalArticle",
+    "Review"
+   ],
+   "pointer": "$.type",
+   "transforms": []
+  }
+ }
+}
