@@ -1,26 +1,28 @@
-"""Local review server for the SOTA screening app (spec section 7.7).
+"""Local review server for the paper screening app.
 
 Standard-library ThreadingHTTPServer on 127.0.0.1. One lock covers save, log and export.
 
-Environment (paths may be absolute or relative to the sota_screening folder):
-  SOTA_CORPUS_DIR [corpus/]   SOTA_STATE_DIR [state/]   SOTA_OUTPUT_DIR [output/]
-  SOTA_DOCS_DIR [../docs/]    SOTA_PORT [8765, then the next free port]
-  SOTA_NO_BROWSER=1 (do not open Chrome)   SOTA_EXPORT=stub (test stub instead of export_xlsx)
+Usage:
+  python app/server.py PAPERS_FILE [--reviewer NAME] [--out DIR] [--port N] [--no-browser]
 
-API (section 5.3):
+PAPERS_FILE is a .json, .csv, .tsv or .xlsx list of papers (see app/papers.py and README.md).
+The review folder (default: <papers file name>_screening[_<reviewer>] next to the papers file)
+holds decisions.json, decisions_log.jsonl and the exported screening_results.csv/.xlsx.
+
+API:
   GET  /                -> app/index.html
   GET  /app/<file>      -> static files of the app folder (html, js, json, css, png, svg, ico)
-  GET  /api/records     -> {records, decisions, export: {ok, message}, banner}
+  GET  /api/records     -> {records, decisions, export: {ok, message}, banner, reviewer, source}
   POST /api/decision    -> 200 {saved: true, export, decision} or 400 {error}
   POST /api/export      -> {ok, message}
-  GET  /fig/<id>        -> PNG of Figure 1
+  GET  /fig/<id>        -> the paper's figure image, if the papers file names one
 """
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
+import argparse
 import copy
 import datetime
 import errno
-import hashlib
 import json
 import os
 import re
@@ -33,10 +35,11 @@ import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import papers
+
 APP_DIR = pathlib.Path(__file__).resolve().parent
 ROOT = APP_DIR.parent
 
-GROUP_ORDER = {"shared": 0, "spotcheck": 1, "screening": 2}
 DECISIONS = ("include", "exclude", "unsure")
 CODES = ("E1", "E2", "E3", "E4")
 ANSWER_VALUES = ("yes", "no", "cant_tell")
@@ -45,19 +48,11 @@ POST_KEYS = {"record_id", "decision", "code", "notes", "answers", "override", "f
 MAX_BODY = 256 * 1024
 MAX_NOTES = 32767  # one Excel cell
 
-BANNER_CHANGED = "corpus changed since verification"
-LOCKED_MESSAGE = "Close the file in Excel; the xlsx will update on the next save"
+LOCKED_MESSAGE = "Close the file in Excel; it will update on the next save"
 
-# Keys that are passed through to the browser. Anything else (agent free text such as
-# evidence/notes/problem, or anything named after an AI column) never leaves the server.
-RECORD_KEYS = ("record_id", "group", "order", "file_fields", "fields", "abstract_state",
-               "file_comparison", "links", "figure", "facts")
-FILE_FIELD_KEYS = ("title", "abstract", "year", "venue", "doi", "url")
-FIELD_ENTRY_KEYS = ("value", "source", "url", "raw_path", "pointer", "transforms",
-                    "text_sha256", "basis", "status", "verifier")
-DROP_KEYS = {"evidence", "notes", "note", "problem", "action", "fix", "parser_needed",
-             "coverage", "comment", "comments", "summary", "findings"}
-AI_KEY_RE = re.compile(r"^ai[_ ]", re.IGNORECASE)
+# Only these fields of a paper are sent to the browser; every other column of the papers file
+# (for example earlier screening results or AI suggestions) stays on the server.
+SHOWN_FIELDS = ("title", "abstract", "authors", "year", "venue", "type", "doi", "keywords", "group")
 
 STATIC_TYPES = {
     ".html": "text/html; charset=utf-8",
@@ -69,7 +64,7 @@ STATIC_TYPES = {
     ".ico": "image/x-icon",
 }
 SAFE_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.\-]*$")
-RECORD_ID_RE = re.compile(r"^[A-Za-z0-9_\-]{1,40}$")
+RECORD_ID_RE = papers.ID_RE
 
 CHROME_PATHS = (
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
@@ -79,7 +74,7 @@ CHROME_PATHS = (
 
 
 def derive(answers):
-    """Section 3 table, the same as logic.derive in app/logic.js -> (decision, code, pending).
+    """The screening rules, the same as logic.derive in app/logic.js -> (decision, code, pending).
 
     pending is "E1orE4" when S1 is Can't tell and S2 is No (the reviewer picks E1 or E4)."""
     s1, s2, s3 = (answers.get(q) for q in QUESTIONS)
@@ -100,7 +95,7 @@ def derive(answers):
 
 def _check_derived(answers, decision, code):
     """For a post with override false: the answers must be in order and stop at the first No,
-    and decision/code must be what the section 3 rules give. -> error message or None."""
+    and decision/code must be what the screening rules give. -> error message or None."""
     seen_gap = False
     seen_no = False
     for q in QUESTIONS:
@@ -128,10 +123,10 @@ def _check_derived(answers, decision, code):
 
 
 class AlreadyRunning(Exception):
-    """Another server holds the state folder's lock."""
+    """Another server holds the review folder's lock."""
 
     def __init__(self, info):
-        super().__init__("another review server is already running on this state folder")
+        super().__init__("another review server is already running on this review folder")
         self.info = info or {}
 
 
@@ -139,164 +134,49 @@ def now_iso():
     return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
-def _resolve(value, default):
-    p = pathlib.Path(value) if value else pathlib.Path(default)
-    if not p.is_absolute():
-        p = ROOT / p
-    return p.resolve()
+def _safe_part(text):
+    return re.sub(r"[^A-Za-z0-9_.\-]+", "_", text).strip("._") or "reviewer"
 
 
-def load_config(environ=None):
-    env = os.environ if environ is None else environ
-    port_raw = (env.get("SOTA_PORT") or "").strip()
-    try:
-        port = int(port_raw) if port_raw else 8765
-    except ValueError:
-        port = 8765
+def make_config(papers_path, out=None, reviewer=None, port=8765, no_browser=False):
+    """-> config dict. out defaults to <papers stem>_screening[_<reviewer>] next to the papers file."""
+    pp = pathlib.Path(papers_path).expanduser().resolve()
+    reviewer = (reviewer or "").strip() or None
+    if out:
+        out_dir = pathlib.Path(out).expanduser().resolve()
+    else:
+        name = f"{pp.stem}_screening" + (f"_{_safe_part(reviewer)}" if reviewer else "")
+        out_dir = pp.parent / name
     return {
-        "corpus_dir": _resolve(env.get("SOTA_CORPUS_DIR"), "corpus"),
-        "state_dir": _resolve(env.get("SOTA_STATE_DIR"), "state"),
-        "output_dir": _resolve(env.get("SOTA_OUTPUT_DIR"), "output"),
-        "docs_dir": _resolve(env.get("SOTA_DOCS_DIR"), "../docs"),
-        "port": port,
-        "no_browser": (env.get("SOTA_NO_BROWSER") or "").strip() == "1",
-        "export_mode": "stub" if (env.get("SOTA_EXPORT") or "").strip().lower() == "stub" else "real",
+        "papers_path": pp,
+        "out_dir": out_dir,
+        "reviewer": reviewer,
+        "port": int(port),
+        "no_browser": bool(no_browser),
     }
 
 
-def sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
+def public_record(p, order):
+    """The part of a paper the browser sees."""
+    rec = {"record_id": p["id"], "order": order}
+    for k in SHOWN_FIELDS:
+        rec[k] = p.get(k)
+    doi_url = f"https://doi.org/{urllib.parse.quote(p['doi'], safe='/:;()._-')}" if p.get("doi") else None
+    rec["links"] = {"doi_url": doi_url, "url": p.get("url"), "pdf_url": p.get("pdf_url")}
+    rec["figure"] = {"caption": p.get("figure_caption")} if p.get("figure") else None
+    return rec
 
 
-def check_manifest(corpus_dir):
-    """-> (ok, detail). ok is False when MANIFEST.sha256 is missing, empty or does not match."""
-    manifest = pathlib.Path(corpus_dir) / "MANIFEST.sha256"
-    if not manifest.is_file():
-        return False, "MANIFEST.sha256 missing"
-    base = pathlib.Path(corpus_dir).resolve()
-    bad, n = 0, 0
-    with open(manifest, "r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line or line.startswith("#"):
-                continue
-            parts = line.split(None, 1)
-            if len(parts) != 2:
-                bad += 1
-                continue
-            digest, rel = parts[0].lower(), parts[1].strip().lstrip("*")
-            n += 1
-            target = (base / rel).resolve()
-            try:
-                target.relative_to(base)
-            except ValueError:
-                bad += 1
-                continue
-            if not target.is_file() or sha256_file(target) != digest:
-                bad += 1
-    if n == 0:
-        return False, "MANIFEST.sha256 empty"
-    if bad:
-        return False, f"{bad} of {n} files differ from MANIFEST.sha256"
-    return True, f"{n} files match MANIFEST.sha256"
-
-
-def _drop_free_text(obj):
-    """Recursively remove agent free-text keys and AI-column keys from nested dicts."""
-    if isinstance(obj, dict):
-        return {k: _drop_free_text(v) for k, v in obj.items()
-                if not (isinstance(k, str) and (k.lower() in DROP_KEYS or AI_KEY_RE.match(k)))}
-    if isinstance(obj, list):
-        return [_drop_free_text(v) for v in obj]
-    return obj
-
-
-def sanitise_record(rec):
-    out = {}
-    for k in RECORD_KEYS:
-        if k not in rec:
-            continue
-        v = rec[k]
-        if k == "file_fields" and isinstance(v, dict):
-            v = {fk: v.get(fk) for fk in FILE_FIELD_KEYS if fk in v}
-        elif k == "fields" and isinstance(v, dict):
-            v = {fname: ({ek: entry[ek] for ek in FIELD_ENTRY_KEYS if ek in entry}
-                         if isinstance(entry, dict) else entry)
-                 for fname, entry in v.items()}
-        out[k] = _drop_free_text(copy.deepcopy(v))
-    return out
-
-
-def sort_key(rec):
-    return (GROUP_ORDER.get(rec.get("group"), 9), str(rec.get("record_id")))
-
-
-def load_corpus(corpus_dir):
-    """-> (records in display order, problem or None)."""
-    path = pathlib.Path(corpus_dir) / "corpus.json"
-    if not path.is_file():
-        return [], "corpus.json not found: the corpus has not been built yet"
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-    except (OSError, ValueError) as exc:
-        return [], f"corpus.json unreadable ({type(exc).__name__})"
-    recs = data.get("records") if isinstance(data, dict) else None
-    if not isinstance(recs, list):
-        return [], "corpus.json has no records list"
-    clean = [sanitise_record(r) for r in recs if isinstance(r, dict) and r.get("record_id")]
-    clean.sort(key=sort_key)
-    return clean, None
-
-
-# ---------------------------------------------------------------- export
-
-def stub_export(decisions, docs_dir, out_dir):
-    """Test stand-in for export_xlsx.export (SOTA_EXPORT=stub): writes two marker files
-    with the same names, temp file then os.replace, and reports a locked file like the real one."""
-    out = pathlib.Path(out_dir)
-    out.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps({"stub": True, "decisions": decisions}, ensure_ascii=False, sort_keys=True)
-    locked = []
-    for name in ("Screening_Myroslav.xlsx", "SpotCheck_Exclusions.xlsx"):
-        target = out / name
-        tmp = out / f".{name}.{os.getpid()}.{threading.get_ident()}.tmp"
-        try:
-            with open(tmp, "w", encoding="utf-8") as f:
-                f.write(payload)
-            os.replace(tmp, target)
-        except PermissionError:
-            locked.append(name)
-        finally:
-            try:
-                os.remove(tmp)
-            except OSError:
-                pass
-    if locked:
-        return {"ok": False, "message": f"{LOCKED_MESSAGE} ({', '.join(locked)} is locked)"}
-    n = sum(1 for v in decisions.values() if isinstance(v, dict) and v.get("decision"))
-    return {"ok": True, "message": f"stub export: {n} decision(s)"}
-
-
-def get_export_function(mode):
-    if mode == "stub":
-        return stub_export, None
-    try:
-        import export_xlsx  # app/export_xlsx.py (B2)
-        return export_xlsx.export, None
-    except Exception as exc:  # the review still works; the JSON is the source of truth
-        return None, f"xlsx export unavailable: {type(exc).__name__}: {exc}"
+def get_export_function():
+    import export  # app/export.py
+    return export.export
 
 
 # ---------------------------------------------------------------- single instance lock
 
 class StateLock:
-    def __init__(self, state_dir):
-        self.path = pathlib.Path(state_dir) / "server.lock"
+    def __init__(self, out_dir):
+        self.path = pathlib.Path(out_dir) / "server.lock"
         self.fh = None
 
     def acquire(self):
@@ -338,39 +218,30 @@ class ReviewApp:
     def __init__(self, cfg):
         self.cfg = cfg
         self.lock = threading.Lock()
-        self.corpus_dir = cfg["corpus_dir"]
-        self.state_dir = cfg["state_dir"]
-        self.output_dir = cfg["output_dir"]
-        self.docs_dir = cfg["docs_dir"]
-        self.decisions_path = self.state_dir / "decisions.json"
-        self.log_path = self.state_dir / "decisions_log.jsonl"
-        self.state_dir.mkdir(parents=True, exist_ok=True)
+        self.out_dir = cfg["out_dir"]
+        self.reviewer = cfg.get("reviewer")
+        self.decisions_path = self.out_dir / "decisions.json"
+        self.log_path = self.out_dir / "decisions_log.jsonl"
+        self.out_dir.mkdir(parents=True, exist_ok=True)
 
-        self.records, corpus_problem = load_corpus(self.corpus_dir)
-        self.ids = {r["record_id"] for r in self.records}
-        self.figures = {}
-        for r in self.records:
-            fig = r.get("figure")
-            if isinstance(fig, dict) and fig.get("png"):
-                self.figures[r["record_id"]] = fig["png"]
+        self.papers, warnings = papers.load(cfg["papers_path"])  # PapersError stops the start
+        self.records = [public_record(p, i) for i, p in enumerate(self.papers)]
+        self.ids = {p["id"] for p in self.papers}
+        self.figures = {p["id"]: p["figure"] for p in self.papers if p.get("figure")}
 
-        banners = []
-        if corpus_problem:
-            banners.append(corpus_problem)
-        else:
-            ok, _detail = check_manifest(self.corpus_dir)
-            if not ok:
-                banners.append(BANNER_CHANGED)
-
+        banners = list(warnings)
         self.decisions, state_problem = self._load_decisions()
         if state_problem:
             banners.append(state_problem)
+        orphans = sorted(k for k in self.decisions if k not in self.ids)
+        if orphans:
+            shown = ", ".join(orphans[:5]) + (" ..." if len(orphans) > 5 else "")
+            banners.append(f"{len(orphans)} saved decision(s) are for ids that are not in the papers file "
+                           f"({shown}); they stay in decisions.json but are not exported")
         self.banner = " · ".join(banners) if banners else None
 
-        self.export_fn, export_problem = get_export_function(cfg["export_mode"])
-        if export_problem:
-            self.export_status = {"ok": False, "message": export_problem}
-        elif self._decided_count():
+        self.export_fn = get_export_function()
+        if self._decided_count():
             # Catch up on an export that failed before a restart (e.g. file locked in Excel).
             self.export_status = self._run_export()
         else:
@@ -455,13 +326,13 @@ class ReviewApp:
         if self.export_fn is None:
             return dict(self.export_status)
         try:
-            res = self.export_fn(copy.deepcopy(self.decisions), str(self.docs_dir), str(self.output_dir))
+            res = self.export_fn(copy.deepcopy(self.decisions), self.papers, self.out_dir, self.reviewer)
         except PermissionError:
             return {"ok": False, "message": LOCKED_MESSAGE}
         except Exception as exc:
-            return {"ok": False, "message": f"xlsx export failed: {type(exc).__name__}: {exc}"}
+            return {"ok": False, "message": f"export failed: {type(exc).__name__}: {exc}"}
         if not isinstance(res, dict):
-            return {"ok": False, "message": "xlsx export returned no status"}
+            return {"ok": False, "message": "export returned no status"}
         return {"ok": bool(res.get("ok")), "message": str(res.get("message") or "")}
 
     # -- validation
@@ -534,6 +405,8 @@ class ReviewApp:
                 "decisions": copy.deepcopy(self.decisions),
                 "export": dict(self.export_status),
                 "banner": self.banner,
+                "reviewer": self.reviewer,
+                "source": self.cfg["papers_path"].name,
             }
 
     def save(self, body):
@@ -572,16 +445,11 @@ class ReviewApp:
     def figure_path(self, rid):
         if not RECORD_ID_RE.match(rid or "") or rid not in self.ids:
             return None
-        rel = self.figures.get(rid)
-        if not rel:
+        p = self.figures.get(rid)
+        if not p:
             return None
-        base = pathlib.Path(self.corpus_dir).resolve()
-        p = (base / rel).resolve()
-        try:
-            p.relative_to(base)
-        except ValueError:
-            return None
-        return p if p.is_file() and p.suffix.lower() == ".png" else None
+        p = pathlib.Path(p)
+        return p if p.is_file() and p.suffix.lower() in papers.IMAGE_TYPES else None
 
     def first_undecided(self):
         for r in self.records:
@@ -594,7 +462,7 @@ class ReviewApp:
 # ---------------------------------------------------------------- HTTP
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "SOTAReview/1.0"
+    server_version = "ScreeningReview/1.0"
     sys_version = ""
     protocol_version = "HTTP/1.1"
 
@@ -655,7 +523,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(404, {"error": "no figure"})
             with open(p, "rb") as f:
                 data = f.read()
-            return self._send(200, data, "image/png")
+            return self._send(200, data, papers.IMAGE_TYPES[p.suffix.lower()])
         if path == "/favicon.ico":
             return self._send(204, b"", "image/x-icon")
         return self._json(404, {"error": "not found"})
@@ -770,10 +638,10 @@ class RunningServer:
 
     def __init__(self, cfg):
         self.cfg = cfg
-        cfg["state_dir"].mkdir(parents=True, exist_ok=True)
-        self.state_lock = StateLock(cfg["state_dir"])
+        cfg["out_dir"].mkdir(parents=True, exist_ok=True)
+        self.state_lock = StateLock(cfg["out_dir"])
         if not self.state_lock.acquire():
-            raise AlreadyRunning(_read_server_json(cfg["state_dir"]))
+            raise AlreadyRunning(_read_server_json(cfg["out_dir"]))
         try:
             self.app = ReviewApp(cfg)
             self.httpd = _bind(cfg["port"])
@@ -783,7 +651,7 @@ class RunningServer:
         self.httpd.app = self.app
         self.port = self.httpd.server_address[1]
         self.info = {"port": self.port, "pid": os.getpid(), "started_at": now_iso()}
-        _write_server_json(cfg["state_dir"], self.info)
+        _write_server_json(cfg["out_dir"], self.info)
         self.thread = None
 
     @property
@@ -803,9 +671,9 @@ class RunningServer:
                 self.thread.join(timeout=5)
         finally:
             self.httpd.server_close()
-            if _read_server_json(self.cfg["state_dir"]).get("pid") == os.getpid():
+            if _read_server_json(self.cfg["out_dir"]).get("pid") == os.getpid():
                 try:
-                    os.remove(pathlib.Path(self.cfg["state_dir"]) / "server.json")
+                    os.remove(pathlib.Path(self.cfg["out_dir"]) / "server.json")
                 except OSError:
                     pass
             self.state_lock.release()
@@ -831,14 +699,30 @@ def open_browser(url):
         return None
 
 
-def main():
+def parse_args(argv):
+    p = argparse.ArgumentParser(
+        prog="server.py",
+        description="Screen papers (title and abstract) in the browser. Decisions are saved on every "
+                    "Enter and exported to screening_results.csv/.xlsx.")
+    p.add_argument("papers", help="papers file: .json, .csv, .tsv or .xlsx (see README.md)")
+    p.add_argument("--reviewer", help="your name; written into the results and into the default folder name")
+    p.add_argument("--out", help="review folder for decisions and results "
+                                 "(default: <papers file name>_screening[_<reviewer>] next to the papers file)")
+    p.add_argument("--port", type=int, default=8765, help="first port to try (default 8765)")
+    p.add_argument("--no-browser", action="store_true", help="do not open the browser")
+    return p.parse_args(argv)
+
+
+def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         try:
             stream.reconfigure(encoding="utf-8", errors="replace")
         except Exception:
             pass
-    cfg = load_config()
+    a = parse_args(sys.argv[1:] if argv is None else argv)
+    cfg = make_config(a.papers, out=a.out, reviewer=a.reviewer, port=a.port, no_browser=a.no_browser)
     try:
+        papers.load(cfg["papers_path"])  # check the file before a review folder is created
         srv = RunningServer(cfg)
     except AlreadyRunning as exc:
         port = exc.info.get("port")
@@ -848,13 +732,17 @@ def main():
             if not cfg["no_browser"]:
                 open_browser(url)
         else:
-            print("Another review server holds the state folder lock; close it first.")
+            print("Another review server holds the review folder lock; close it first.")
         return 0
+    except papers.PapersError as exc:
+        print(f"Cannot start: {exc}")
+        return 1
     url = srv.url
     first = srv.app.first_undecided()
     open_url = url + (f"#{first}" if first else "")
-    print(f"SOTA screening review app: {url}")
-    print(f"State: {cfg['state_dir']}  Output: {cfg['output_dir']}")
+    print(f"Paper screening app: {url}")
+    print(f"Papers: {cfg['papers_path']} ({len(srv.app.papers)} papers)")
+    print(f"Review folder: {cfg['out_dir']}")
     if srv.app.banner:
         print(f"WARNING: {srv.app.banner}")
     if not srv.app.export_status.get("ok"):

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SOTA screening</title>
+<title>Paper screening</title>
 <style>
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; overflow: hidden; }
@@ -19,9 +19,6 @@
 
   header { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 5px 12px; border-bottom: 1px solid #d6dbe0; background: #fff; white-space: nowrap; }
   #badge { font-weight: 600; padding: 2px 8px; border-radius: 4px; background: #e7ecf2; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
-  #badge.shared { background: #ece6f5; }
-  #badge.spotcheck { background: #f4ecdc; }
-  #badge.screening { background: #e3eee6; }
   #recid { color: #57606a; font-family: Consolas, monospace; }
   #progress { color: #333; }
   header label { display: inline-flex; align-items: center; gap: 4px; }
@@ -38,23 +35,15 @@
   #title { flex: 0 0 auto; margin: 0 0 3px 0; font-size: 19px; line-height: 1.3; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 5.3em; overflow: auto; }
   #facts { flex: 0 0 auto; color: #3b4650; font-size: 13px; margin-bottom: 2px; overflow-wrap: anywhere; }
   #authors { flex: 0 0 auto; color: #3b4650; font-size: 13px; max-height: 2.9em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 3px; }
+  #keywords { flex: 0 0 auto; color: #3b4650; font-size: 13px; max-height: 2.9em; overflow: auto; overflow-wrap: anywhere; margin-bottom: 3px; }
+  #keywords .lab { color: #6a737d; }
   #linkrow { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: 13px; margin-bottom: 4px; }
-  #chip { border-radius: 10px; padding: 0 9px; font-size: 12px; font-weight: 600; border: 1px solid transparent; }
-  #chip.green { background: #dcefe1; color: #1e6b34; border-color: #9fd0ac; }
-  #chip.amber { background: #fbecc9; color: #7a4a00; border-color: #e7c06b; }
   #notices { flex: 0 0 auto; }
   .notice { padding: 4px 8px; border-radius: 4px; margin-bottom: 4px; font-weight: 600; }
   .notice.amber { background: #fbecc9; color: #6b4200; border: 1px solid #e7c06b; }
   .notice.grey { background: #e9edf1; color: #2a333c; border: 1px solid #c7ced5; }
   #abstract { flex: 1 1 auto; min-height: 60px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; line-height: 1.55; padding: 6px 10px; background: #fff; border: 1px solid #dde2e7; border-radius: 4px; }
   #abstract.empty { color: #6a737d; font-style: normal; }
-  #cmp { flex: 0 0 auto; margin-top: 4px; font-size: 13px; }
-  #cmpbtn { font-size: 12px; }
-  #cmpbtn.differs { border-color: #c98a00; background: #fff6e0; }
-  #diff { margin-top: 4px; max-height: 150px; overflow: auto; border: 1px solid #e7c06b; border-radius: 4px; padding: 4px 8px; background: #fffaf0; font-size: 13px; }
-  .span { margin: 3px 0; }
-  .span .lab { color: #6a737d; display: inline-block; width: 104px; vertical-align: top; }
-  .span .txt { white-space: pre-wrap; overflow-wrap: anywhere; display: inline-block; max-width: calc(100% - 110px); }
 
   mark { background: #fff1b8; color: inherit; font-weight: 700; padding: 0; }
 
@@ -92,9 +81,6 @@
   #rules table { border-collapse: collapse; font-size: 13.5px; margin: 6px 0; }
   #rules td, #rules th { border: 1px solid #c7ced5; padding: 3px 8px; text-align: left; vertical-align: top; }
   #rules h3 { margin: 12px 0 4px 0; font-size: 15px; }
-  #chipdetails { position: fixed; z-index: 9; background: #fff; border: 1px solid #b9c0c8; border-radius: 4px; box-shadow: 0 4px 14px rgba(0,0,0,0.18); padding: 6px 8px; font-size: 12.5px; max-width: 760px; }
-  #chipdetails table { border-collapse: collapse; }
-  #chipdetails td, #chipdetails th { padding: 2px 8px; text-align: left; border-bottom: 1px solid #eef0f2; }
 </style>
 </head>
 <body>
@@ -105,7 +91,7 @@
   <span id="recid"></span>
   <span id="progress"></span>
   <label title="Navigate (left/right arrows) among undecided records only"><input type="checkbox" id="undecidedonly" tabindex="-1"> undecided only</label>
-  <label>jump <input type="text" id="jump" placeholder="R0000" autocomplete="off" spellcheck="false"></label>
+  <label>jump <input type="text" id="jump" placeholder="id" autocomplete="off" spellcheck="false"></label>
   <span id="saveind"></span>
 </header>
 <main>
@@ -113,10 +99,10 @@
     <h1 id="title"></h1>
     <div id="facts"></div>
     <div id="authors"></div>
+    <div id="keywords"></div>
     <div id="linkrow"></div>
     <div id="notices"></div>
     <div id="abstract"></div>
-    <div id="cmp"></div>
   </section>
   <section id="right">
     <div id="figline"></div>
@@ -124,17 +110,12 @@
     <div class="qrow" data-q="1"><span class="qlabel">S2 Interactive system?</span><button tabindex="-1" data-a="yes">Yes <kbd>Y</kbd></button><button tabindex="-1" data-a="no">No <kbd>N</kbd></button><button tabindex="-1" data-a="cant_tell">Can't tell <kbd>C</kbd></button></div>
     <div class="qrow" data-q="2"><span class="qlabel">S3 Time dimension?</span><button tabindex="-1" data-a="yes">Yes <kbd>Y</kbd></button><button tabindex="-1" data-a="no">No <kbd>N</kbd></button><button tabindex="-1" data-a="cant_tell">Can't tell <kbd>C</kbd></button></div>
     <div id="decline">&mdash;</div>
-    <div id="pendingnote" class="hidden">Milad: &ldquo;No &rarr; E4 if there is an explanation method with static figures only; E1 if there is neither a VA system nor an explanation.&rdquo; Press <kbd>1</kbd> (E1) or <kbd>4</kbd> (E4).</div>
+    <div id="pendingnote" class="hidden">Rule: &ldquo;No &rarr; E4 if there is an explanation method with static figures only; E1 if there is neither a VA system nor an explanation.&rdquo; Press <kbd>1</kbd> (E1) or <kbd>4</kbd> (E4).</div>
     <div class="row" id="directrow"><span class="rl">direct</span><button tabindex="-1" data-d="include">include <kbd>I</kbd></button><button tabindex="-1" data-d="unsure">unsure <kbd>U</kbd></button><button tabindex="-1" data-d="exclude">exclude <kbd>X</kbd></button></div>
     <div class="row codes" id="coderow"><span class="rl">code</span><button tabindex="-1" data-c="E1"><kbd>1</kbd> E1 not a VA system</button><button tabindex="-1" data-c="E2"><kbd>2</kbd> E2 no model explained</button><button tabindex="-1" data-c="E3"><kbd>3</kbd> E3 no time dimension</button><button tabindex="-1" data-c="E4"><kbd>4</kbd> E4 explanation method without VA system</button></div>
     <label for="notes" style="font-size:12px;color:#57606a">notes (<kbd>/</kbd> or <kbd>Tab</kbd>; <kbd>Enter</kbd> saves, <kbd>Esc</kbd> back to keys)</label>
     <input type="text" id="notes" autocomplete="off" maxlength="32000">
     <div id="chips">
-      <button tabindex="-1" data-ins="Q1: " title="Q1 How do VA systems show attribution across many sensors and time steps, including cross-modal and temporal interactions?">Q1:</button>
-      <button tabindex="-1" data-ins="Q5: " title="Q5 Do they let users act on explanations to revise the model, and do they measure the effect (closing the loop)?">Q5:</button>
-      <button tabindex="-1" data-ins="Q2: " title="Q2 Do they show that attribution methods disagree, and do they show validation results (sanity checks, faithfulness)?">Q2:</button>
-      <button tabindex="-1" data-ins="Q3: " title="Q3 Do they show how stable an explanation is under noise, seeds, retraining and over time?">Q3:</button>
-      <button tabindex="-1" data-ins="Q4: " title="Q4 How do they summarise many local explanations into a few global strategies (for example biclustering, as in Melody)?">Q4:</button>
       <button tabindex="-1" data-ins="static figures only">static figures only</button>
       <button tabindex="-1" data-ins="no abstract, judged from Fig. 1">no abstract, judged from Fig. 1</button>
       <button tabindex="-1" data-ins="arXiv only">arXiv only</button>
@@ -146,14 +127,14 @@
   </section>
 </main>
 <footer>
-  <div><kbd>Y</kbd>/<kbd>N</kbd>/<kbd>C</kbd> answer S1&ndash;S3 &middot; <kbd>Backspace</kbd> clear last &middot; <kbd>I</kbd> include &middot; <kbd>U</kbd> unsure &middot; <kbd>X</kbd>+<kbd>1</kbd>&ndash;<kbd>4</kbd> or <kbd>1</kbd>&ndash;<kbd>4</kbd> exclude E1&ndash;E4 &middot; <kbd>Enter</kbd> save &amp; next undecided &middot; <kbd>/</kbd> notes &middot; <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> prev/next &middot; <kbd>O</kbd> paper &middot; <kbd>P</kbd> PDF &middot; <kbd>F</kbd> Figure 1 &middot; <kbd>H</kbd> highlighting &middot; <kbd>?</kbd> rules &middot; <kbd>Esc</kbd> close</div>
-  <div><span id="hllegend">Bold = search-query and protocol terms. A missing term is not evidence either way.</span> &middot; <span id="hlstate"></span> &middot; Don't open docs/*.xlsx or output/*.xlsx until all 120 records are decided: they contain the AI columns.</div>
+  <div><kbd>Y</kbd>/<kbd>N</kbd>/<kbd>C</kbd> answer S1&ndash;S3 &middot; <kbd>Backspace</kbd> clear last &middot; <kbd>I</kbd> include &middot; <kbd>U</kbd> unsure &middot; <kbd>X</kbd>+<kbd>1</kbd>&ndash;<kbd>4</kbd> or <kbd>1</kbd>&ndash;<kbd>4</kbd> exclude E1&ndash;E4 &middot; <kbd>Enter</kbd> save &amp; next undecided &middot; <kbd>/</kbd> notes &middot; <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> prev/next &middot; <kbd>O</kbd> paper &middot; <kbd>P</kbd> PDF &middot; <kbd>F</kbd> figure &middot; <kbd>H</kbd> highlighting &middot; <kbd>?</kbd> rules &middot; <kbd>Esc</kbd> close</div>
+  <div><span id="hllegend">Bold = search-query and protocol terms. A missing term is not evidence either way.</span> &middot; <span id="hlstate"></span> &middot; <span id="sourceinfo"></span></div>
 </footer>
 
 <div id="figov" class="overlay hidden">
   <div class="ovbox">
-    <div class="ovhead"><strong>Figure 1</strong><span id="figsrc" class="grow"></span><button tabindex="-1" id="figclose">Close <kbd>Esc</kbd></button></div>
-    <div class="ovbody" id="figbody"><img id="figimg" alt="Figure 1"><div id="figcaption"></div></div>
+    <div class="ovhead"><strong>Figure</strong><span id="figsrc" class="grow"></span><button tabindex="-1" id="figclose">Close <kbd>Esc</kbd></button></div>
+    <div class="ovbody" id="figbody"><img id="figimg" alt="Figure"><div id="figcaption"></div></div>
   </div>
 </div>
 
@@ -161,7 +142,7 @@
   <div class="ovbox">
     <div class="ovhead"><strong>Rule card</strong><span class="grow"></span><button tabindex="-1" id="rulesclose">Close <kbd>Esc</kbd></button></div>
     <div class="ovbody">
-      <h3>Milad's screening instructions (verbatim)</h3>
+      <h3>Screening instructions</h3>
       <div id="ruletext">The core question: does this paper present an interactive tool that explains what a machine learning model does on time-dependent data?
 
 Read the title and abstract, then answer three questions in this order. Stop at the first "no":
@@ -184,32 +165,28 @@ An interactive tool explaining a CNN on single images → E3.
 Rules of thumb:
 When in doubt, choose unsure, not exclude. A wrong exclusion is lost for good.
 Give one code only: the first question that fails.
-Year or arXiv status is not a reason to exclude. arXiv records are already flagged.
+Year or arXiv status is not a reason to exclude.
 No abstract or very vague? Open the DOI link and look at Figure 1 only (≤ 1 minute).
-Add a short note when useful, e.g. "static SHAP plots only" or "Q1: cross-sensor attribution view". These notes will help us later with the coding table.
+Add a short note when useful, e.g. "static SHAP plots only" or "cross-sensor attribution view". Notes help later, when the included papers are coded.
 
-Codes (from the files): E1 not a VA system; E2 no model explained; E3 no time dimension; E4 explanation method without VA system.
-
-Spot-check sheet (from the file): judge each record as in normal screening (include / exclude / unsure), not whether the AI was right.</div>
+Codes: E1 not a VA system; E2 no model explained; E3 no time dimension; E4 explanation method without VA system.</div>
       <h3>How the panel applies these rules to your own answers (S1 Model explained? &middot; S2 Interactive system? &middot; S3 Time dimension?)</h3>
       <table>
         <tr><th>Answers</th><th>Result</th></tr>
         <tr><td>S1 No</td><td>exclude, E2</td></tr>
         <tr><td>S1 Yes, S2 No</td><td>exclude, E4</td></tr>
-        <tr><td>S1 Can't tell, S2 No</td><td>exclude; you pick E4 (explanation method, static figures) or E1 (neither a VA system nor an explanation), with Milad's sentence shown</td></tr>
+        <tr><td>S1 Can't tell, S2 No</td><td>exclude; you pick E4 (explanation method, static figures) or E1 (neither a VA system nor an explanation), with the rule shown</td></tr>
         <tr><td>S1 and S2 not No, S3 No</td><td>exclude, E3</td></tr>
         <tr><td>all three answered, no No, all Yes</td><td>include</td></tr>
         <tr><td>all three answered, no No, at least one Can't tell</td><td>unsure</td></tr>
         <tr><td>anything else</td><td>no decision yet (&ldquo;&mdash;&rdquo;)</td></tr>
       </table>
-      <p>A direct decision (<kbd>I</kbd>, <kbd>U</kbd>, <kbd>X</kbd>, <kbd>1</kbd>&ndash;<kbd>4</kbd>) replaces the result; your answers are kept and the record is marked as an override. S1&ndash;S3 are the screening questions; Q1&ndash;Q5 in notes are the review's research questions.</p>
-      <h3>Open point for the check-in (not resolved here)</h3>
+      <p>A direct decision (<kbd>I</kbd>, <kbd>U</kbd>, <kbd>X</kbd>, <kbd>1</kbd>&ndash;<kbd>4</kbd>) replaces the result; your answers are kept and the record is marked as an override. Answers, decision, code and notes are saved together and exported to <code>screening_results.csv</code> / <code>.xlsx</code>.</p>
+      <h3>Note</h3>
       <p>With the order S1 &rarr; S2, a paper with no explanation stops at S1 (E2), so &ldquo;E1 if there is neither a VA system nor an explanation&rdquo; can only be reached when S1 is Can't tell. Codes do not change the decision.</p>
     </div>
   </div>
 </div>
-
-<div id="chipdetails" class="hidden"></div>
 
 <script src="/app/logic.js"></script>
 <script src="/app/highlight.js"></script>
@@ -219,19 +196,11 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
   var L = window.Logic, H = window.Highlight;
   var $ = function (id) { return document.getElementById(id); };
 
-  var GROUP_RANK = { shared: 0, spotcheck: 1, screening: 2 };
-  var SOURCE_NAMES = {
-    publisher: 'publisher page', crossref: 'Crossref', datacite: 'DataCite', arxiv: 'arXiv',
-    zenodo: 'Zenodo', europepmc: 'Europe PMC', openalex: 'OpenAlex', semanticscholar: 'Semantic Scholar',
-    repository: 'repository', extra: 'other open copy'
-  };
   var TYPE_NAMES = {
     'journal-article': 'Journal article', 'proceedings-article': 'Conference paper',
     'book-chapter': 'Book chapter', 'book': 'Book', 'preprint': 'Preprint', 'posted-content': 'Preprint',
     'article': 'Article', 'dataset': 'Dataset', 'report': 'Report', 'dissertation': 'Thesis'
   };
-  var VERIFIED = { VERIFIED_PUBLISHER: 1, VERIFIED_INDEX: 1 };
-  var FIELD_ORDER = ['title', 'abstract', 'authors', 'year', 'venue', 'doi'];
 
   var S = {
     records: [], byId: {}, decisions: {}, lexicon: null,
@@ -243,7 +212,6 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
   /* ---------- helpers ---------- */
   function txt(el, s) { el.textContent = (s === null || s === undefined) ? '' : String(s); }
   function safeUrl(u) { return (typeof u === 'string' && /^https?:\/\//i.test(u)) ? u : null; }
-  function srcName(s) { return s ? (SOURCE_NAMES[s] || s) : ''; }
   function cur() { return S.records[S.idx] || null; }
   function isDecided(id) { var d = S.decisions[id]; return !!(d && d.decision); }
   /* Identifies one saved version of a record. saved_at has one-second resolution, so the
@@ -255,7 +223,7 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
   }
   function setMsg(m) { txt($('msg'), m || ''); }
   function nodeText(tag, s, cls) { var e = document.createElement(tag); if (cls) { e.className = cls; } txt(e, s); return e; }
-  function fieldVal(rec, f) { var x = rec.fields && rec.fields[f]; return (x && x.value !== null && x.value !== undefined && x.value !== '') ? x.value : null; }
+  function fieldVal(rec, f) { var x = rec[f]; return (x !== null && x !== undefined && x !== '') ? x : null; }
   function noFocus(el) {
     el.addEventListener('mousedown', function (e) { e.preventDefault(); });
     el.addEventListener('click', function () { el.blur(); });
@@ -265,14 +233,6 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
     if (text === null || text === undefined) { el.textContent = ''; return; }
     if (S.hl && S.lexicon) { el.innerHTML = H.highlight(String(text), S.lexicon); }
     else { el.textContent = String(text); }
-  }
-
-  function authorsText(v) {
-    if (!Array.isArray(v)) { return v === null || v === undefined ? '' : String(v); }
-    return v.map(function (a) {
-      if (!a || typeof a !== 'object') { return String(a); }
-      return [a.given, a.family].filter(function (x) { return x; }).join(' ');
-    }).join(', ');
   }
 
   /* ---------- API ---------- */
@@ -297,21 +257,20 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
   function renderHeader() {
     var rec = cur();
     var b = $('badge');
-    b.className = rec ? rec.group : '';
     if (rec) {
-      var g = groupInfo(rec);
-      if (rec.group === 'shared') { txt(b, 'Shared ' + g.pos + '/' + g.n + ": screen independently, don't compare with Milad's file"); }
-      else if (rec.group === 'spotcheck') { txt(b, 'Spot-check ' + g.pos + '/' + g.n + ': judge as in normal screening, not whether the AI was right'); }
-      else { txt(b, 'Screening ' + g.pos + '/' + g.n); }
+      if (rec.group) { var g = groupInfo(rec); txt(b, rec.group + ' ' + g.pos + '/' + g.n); }
+      else { txt(b, 'Paper ' + (S.idx + 1) + '/' + S.records.length); }
       txt($('recid'), rec.record_id);
     } else { txt(b, ''); txt($('recid'), ''); }
-    var todayN = 0, todayD = 0, allD = 0;
+    var allD = 0, grpN = 0, grpD = 0;
     S.records.forEach(function (r) {
       var d = isDecided(r.record_id);
       if (d) { allD++; }
-      if (r.group === 'shared' || r.group === 'spotcheck') { todayN++; if (d) { todayD++; } }
+      if (rec && rec.group && r.group === rec.group) { grpN++; if (d) { grpD++; } }
     });
-    txt($('progress'), 'For today: ' + todayD + '/' + todayN + ' · all: ' + allD + '/' + S.records.length);
+    var s = 'decided: ' + allD + '/' + S.records.length;
+    if (rec && rec.group) { s = rec.group + ': ' + grpD + '/' + grpN + ' · ' + s; }
+    txt($('progress'), s);
   }
 
   function renderSaveInd(kind, text) {
@@ -325,96 +284,26 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
     var line = $('exportline');
     if (!ex) { line.className = ''; txt($('exportmsg'), ''); $('exportnow').classList.add('hidden'); return; }
     line.className = ex.ok ? '' : 'err';
-    txt($('exportmsg'), ex.ok ? ('xlsx ✓' + (ex.message ? ' · ' + ex.message : '')) : ('xlsx ✗ ' + (ex.message || '')));
+    txt($('exportmsg'), ex.ok ? ('export ✓' + (ex.message ? ' · ' + ex.message : '')) : ('export ✗ ' + (ex.message || '')));
     $('exportnow').classList.toggle('hidden', !!ex.ok);
   }
 
   /* ---------- left pane ---------- */
   function factsLine(rec) {
-    var f = rec.facts || {};
     var parts = [];
-    if (f.type) { parts.push(TYPE_NAMES[f.type] || String(f.type)); }
-    if (f.venue) { parts.push(String(f.venue)); }
-    if (f.year !== null && f.year !== undefined && f.year !== '') { parts.push(String(f.year)); }
-    parts.push(f.arxiv_only ? 'arXiv-only' : 'not arXiv-only');
-    var abs = rec.fields && rec.fields.abstract;
-    var basis = f.abstract_basis;
-    var sn = srcName(abs && abs.source);
-    if (rec.abstract_state === 'FILE_ONLY' || basis === 'file') { parts.push("abstract: screening file only (not verified)"); }
-    else if (rec.abstract_state === 'none' || !basis) { parts.push('abstract: none'); }
-    else if (basis === 'version_of_record' || basis === 'publisher_supplied_index') { parts.push('abstract: publisher record' + (sn ? ' (' + sn + ')' : '')); }
-    else if (basis === 'index') { parts.push('abstract: index' + (sn ? ' (' + sn + ')' : '')); }
-    else { parts.push('abstract: ' + basis); }
-    var fc = f.file_comparison || (rec.file_comparison && rec.file_comparison.abstract);
-    if (fc === 'same' || fc === 'minor') { parts.push("same as Milad's file"); }
-    else if (fc === 'differs') { parts.push("differs from Milad's file"); }
-    parts.push('Figure 1: ' + (f.figure ? String(f.figure) : 'none'));
+    if (rec.type) { parts.push(TYPE_NAMES[rec.type] || String(rec.type)); }
+    if (rec.venue) { parts.push(String(rec.venue)); }
+    if (rec.year) { parts.push(String(rec.year)); }
+    if (rec.doi) { parts.push('DOI ' + String(rec.doi)); }
+    if (rec.figure) { parts.push('figure available (F)'); }
     return parts.join(' · ');
-  }
-
-  function statusItems(rec) {
-    var items = [];
-    FIELD_ORDER.forEach(function (name) {
-      var x = rec.fields && rec.fields[name];
-      if (!x || fieldVal(rec, name) === null) { return; }
-      items.push({ name: name, source: x.source, status: x.status, transforms: x.transforms });
-    });
-    var l = rec.links || {};
-    if (l.doi_url || l.landing_url || l.oa_pdf_url || l.arxiv_url) {
-      items.push({ name: 'links', source: null, status: l.status, transforms: null });
-    }
-    if (rec.figure) { items.push({ name: 'Figure 1', source: rec.figure.source_url ? 'open-access copy' : null, status: rec.figure.status, transforms: null }); }
-    return items;
-  }
-
-  function renderChip(rec) {
-    var items = statusItems(rec);
-    var bad = items.filter(function (i) { return !VERIFIED[i.status]; });
-    var chip = document.createElement('button');
-    chip.id = 'chip';
-    chip.tabIndex = -1;
-    if (!bad.length) {
-      var key = items.filter(function (i) { return i.name === 'abstract'; })[0] || items.filter(function (i) { return i.name === 'title'; })[0];
-      var tier = key && key.status === 'VERIFIED_INDEX' ? 'index, publisher blocked' : 'publisher record';
-      chip.className = 'green';
-      txt(chip, 'verified · ' + tier);
-    } else {
-      chip.className = 'amber';
-      txt(chip, 'not verified: ' + bad.map(function (i) { return i.name; }).join(', '));
-    }
-    chip.addEventListener('mousedown', function (e) { e.preventDefault(); });
-    chip.addEventListener('click', function (e) { chip.blur(); toggleChipDetails(chip, items); e.stopPropagation(); });
-    return chip;
-  }
-
-  function toggleChipDetails(anchor, items) {
-    var box = $('chipdetails');
-    if (!box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
-    box.textContent = '';
-    var t = document.createElement('table');
-    var hr = document.createElement('tr');
-    ['field', 'source', 'status', 'transforms'].forEach(function (h) { hr.appendChild(nodeText('th', h)); });
-    t.appendChild(hr);
-    items.forEach(function (i) {
-      var tr = document.createElement('tr');
-      tr.appendChild(nodeText('td', i.name));
-      tr.appendChild(nodeText('td', i.source ? srcName(i.source) : ''));
-      tr.appendChild(nodeText('td', i.status || 'unknown'));
-      tr.appendChild(nodeText('td', Array.isArray(i.transforms) ? i.transforms.join(', ') : ''));
-      t.appendChild(tr);
-    });
-    box.appendChild(t);
-    var r = anchor.getBoundingClientRect();
-    box.style.left = Math.max(4, r.left) + 'px';
-    box.style.top = (r.bottom + 4) + 'px';
-    box.classList.remove('hidden');
   }
 
   function paperUrl(rec) {
     var l = rec.links || {};
-    return safeUrl(l.doi_url) || safeUrl(l.file_url) || safeUrl(l.arxiv_url);
+    return safeUrl(l.doi_url) || safeUrl(l.url) || safeUrl(l.pdf_url);
   }
-  function pdfUrl(rec) { return safeUrl((rec.links || {}).oa_pdf_url); }
+  function pdfUrl(rec) { return safeUrl((rec.links || {}).pdf_url); }
 
   function addLink(row, label, url) {
     var u = safeUrl(url);
@@ -433,72 +322,37 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
     var l = rec.links || {};
     var p = paperUrl(rec);
     if (p) { addLink(row, 'paper (O)', p); }
-    if (safeUrl(l.landing_url) && l.landing_url !== p) { addLink(row, 'landing page', l.landing_url); }
-    if (pdfUrl(rec)) { addLink(row, 'open-access PDF (P)', l.oa_pdf_url); }
-    if (safeUrl(l.arxiv_url) && l.arxiv_url !== p) { addLink(row, 'arXiv', l.arxiv_url); }
-    if (safeUrl(l.file_url)) { addLink(row, "file URL", l.file_url); }
-    else if (l.file_url) { row.appendChild(nodeText('span', 'file URL: ' + String(l.file_url))); }
-    row.appendChild(renderChip(rec));
-  }
-
-  function renderCompare(rec) {
-    var box = $('cmp');
-    box.textContent = '';
-    var fc = rec.file_comparison || {};
-    var res = fc.abstract;
-    if (rec.abstract_state !== 'web') { return; }
-    if (res === 'same' || res === 'minor') {
-      var s = "same as Milad's file";
-      if (res === 'minor' && Array.isArray(fc.classes) && fc.classes.length) { s += ' (formatting only: ' + fc.classes.filter(function (c) { return c !== 'SUBSTANTIVE'; }).join(', ').replace(/_/g, ' ') + ')'; }
-      box.appendChild(nodeText('span', s));
-      return;
-    }
-    if (res === 'differs') {
-      var btn = document.createElement('button');
-      btn.id = 'cmpbtn'; btn.className = 'differs'; btn.tabIndex = -1;
-      txt(btn, "differs from Milad's file ▾");
-      noFocus(btn);
-      var diff = document.createElement('div');
-      diff.id = 'diff';
-      (fc.spans || []).filter(function (sp) { return sp && sp.class === 'SUBSTANTIVE'; }).forEach(function (sp) {
-        var d = document.createElement('div'); d.className = 'span';
-        var r1 = document.createElement('div');
-        r1.appendChild(nodeText('span', "Milad's file:", 'lab')); r1.appendChild(nodeText('span', sp.file === null || sp.file === undefined ? '' : sp.file, 'txt'));
-        var r2 = document.createElement('div');
-        r2.appendChild(nodeText('span', 'shown here:', 'lab')); r2.appendChild(nodeText('span', sp.web === null || sp.web === undefined ? '' : sp.web, 'txt'));
-        d.appendChild(r1); d.appendChild(r2); diff.appendChild(d);
-      });
-      if (rec.group !== 'shared') { diff.classList.add('hidden'); }
-      btn.addEventListener('click', function () { diff.classList.toggle('hidden'); });
-      box.appendChild(btn);
-      box.appendChild(diff);
-      return;
-    }
-    var ff = rec.file_fields || {};
-    if (res === 'n/a' && !ff.abstract) { box.appendChild(nodeText('span', "Milad's file has no abstract")); }
+    if (safeUrl(l.url) && l.url !== p) { addLink(row, 'link', l.url); }
+    if (pdfUrl(rec)) { addLink(row, 'PDF (P)', l.pdf_url); }
+    if (l.url && !safeUrl(l.url)) { row.appendChild(nodeText('span', 'link: ' + String(l.url))); }
+    if (!row.childNodes.length) { row.appendChild(nodeText('span', 'no link in the papers file')); }
   }
 
   function renderNotices(rec) {
     var n = $('notices');
     n.textContent = '';
-    if (fieldVal(rec, 'title') === null) {
-      n.appendChild(nodeText('div', 'Title from the screening file; not found on any open web source; not verified', 'notice amber'));
-    }
-    if (rec.abstract_state === 'FILE_ONLY') {
-      n.appendChild(nodeText('div', 'Abstract from the screening file; not found on any open web source; not verified', 'notice amber'));
-    } else if (rec.abstract_state === 'none') {
-      n.appendChild(nodeText('div', 'No abstract: look at Figure 1 only (≤ 1 minute)', 'notice grey'));
+    if (fieldVal(rec, 'abstract') === null) {
+      n.appendChild(nodeText('div', rec.figure ? 'No abstract: judge from the title and the figure (F), or open the paper (O)'
+        : 'No abstract: open the paper (O) and look at Figure 1 only (≤ 1 minute)', 'notice grey'));
     }
   }
 
   function renderText() {
     var rec = cur();
     if (!rec) { return; }
-    setRich($('title'), fieldVal(rec, 'title') !== null ? fieldVal(rec, 'title') : (rec.file_fields && rec.file_fields.title));
+    setRich($('title'), fieldVal(rec, 'title'));
     var abs = fieldVal(rec, 'abstract');
     var ab = $('abstract');
     if (abs !== null) { ab.classList.remove('empty'); setRich(ab, abs); }
     else { ab.classList.add('empty'); txt(ab, 'No abstract.'); }
+    var kw = $('keywords');
+    kw.textContent = '';
+    if (fieldVal(rec, 'keywords') !== null) {
+      kw.appendChild(nodeText('span', 'Keywords: ', 'lab'));
+      var kv = document.createElement('span');
+      setRich(kv, fieldVal(rec, 'keywords'));
+      kw.appendChild(kv);
+    }
     var cap = rec.figure && rec.figure.caption;
     if (!$('figov').classList.contains('hidden') && cap) { setRich($('figcaption'), cap); }
     txt($('hlstate'), 'highlighting ' + (S.hl ? 'on' : 'off') + ' (H)');
@@ -507,26 +361,15 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
   function renderRecord() {
     var rec = cur();
     if (!rec) { return; }
-    closeChipDetails();
     renderText();
     txt($('facts'), factsLine(rec));
-    txt($('authors'), authorsText(fieldVal(rec, 'authors')));
+    txt($('authors'), fieldVal(rec, 'authors') || '');
     renderLinks(rec);
     renderNotices(rec);
-    renderCompare(rec);
     $('abstract').scrollTop = 0;
-    var fig = rec.figure;
-    txt($('figline'), fig ? ('Figure 1 available (F) · ' + figSourceText(rec)) : 'no open-access figure (O/P)');
+    txt($('figline'), rec.figure ? 'Figure available (F)' : 'No figure: O opens the paper, P the PDF');
     renderHeader();
     renderPanel();
-  }
-
-  function figSourceText(rec) {
-    var fig = rec.figure || {};
-    var f = rec.facts && rec.facts.figure;
-    if (f) { return String(f); }
-    if (fig.caption) { return 'arXiv HTML' + (fig.source_version ? ' ' + fig.source_version : ''); }
-    return 'OA PDF' + (fig.page ? ', p. ' + fig.page : '');
   }
 
   /* ---------- decision panel ---------- */
@@ -581,10 +424,10 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
     if (rec && isDirty()) { renderSaveInd('warn', 'not saved'); }
     else if (rec && isDecided(rec.record_id)) {
       var ex = S.exportStatus;
-      renderSaveInd(ex && !ex.ok ? 'warn' : 'ok', 'Saved ✓ · xlsx ' + (ex && !ex.ok ? '✗' : '✓'));
+      renderSaveInd(ex && !ex.ok ? 'warn' : 'ok', 'Saved ✓ · export ' + (ex && !ex.ok ? '✗' : '✓'));
     } else if (S.lastSaved) {
       var ls = S.exportStatus;
-      renderSaveInd(ls && !ls.ok ? 'warn' : 'ok', 'Saved ✓ · xlsx ' + (ls && !ls.ok ? '✗' : '✓') + ' (' + S.lastSaved + ') · this one: undecided');
+      renderSaveInd(ls && !ls.ok ? 'warn' : 'ok', 'Saved ✓ · export ' + (ls && !ls.ok ? '✗' : '✓') + ' (' + S.lastSaved + ') · this one: undecided');
     }
     else { renderSaveInd('', 'undecided'); }
   }
@@ -600,7 +443,7 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
   /* ---------- navigation ---------- */
   function loadRecord(i) {
     if (i < 0 || i >= S.records.length) { return; }
-    closeFigure(); closeRules(); closeChipDetails();
+    closeFigure(); closeRules();
     S.idx = i;
     S.pendingNav = null;
     var rec = S.records[i];
@@ -615,7 +458,7 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
       try { history.replaceState(null, '', '#' + rec.record_id); } catch (e) { location.hash = rec.record_id; }
     }
     renderRecord();
-    if (rec.abstract_state === 'none' && rec.figure) { openFigure(); }
+    if (fieldVal(rec, 'abstract') === null && rec.figure) { openFigure(); }
   }
 
   /* -> 'moved', 'warned' (unsaved changes; the same request again leaves) or 'none'. */
@@ -660,14 +503,27 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
 
   /* -> 'moved', 'warned', 'none' (same record) or 'missing'. */
   function jumpTo(raw) {
-    var v = String(raw || '').trim().toUpperCase();
+    var v = String(raw || '').trim();
     if (!v) { return 'none'; }
-    /* The physical R key gives Cyrillic 'к' (U+043A) on the Ukrainian layout. */
-    v = v.replace(/^К/, 'R');
-    var m = /^R?(\d+)$/.exec(v);
-    if (m) { v = 'R' + ('0000' + m[1]).slice(-Math.max(4, m[1].length)); }
     var i = S.byId[v];
-    if (i === undefined) { setMsg('No record ' + v + '.'); return 'missing'; }
+    if (i === undefined) {
+      var low = v.toLowerCase();
+      var digits = /^\D*(\d+)$/.exec(v);
+      for (var k = 0; k < S.records.length && i === undefined; k++) {
+        var id = S.records[k].record_id;
+        if (id.toLowerCase() === low) { i = k; }
+      }
+      /* "12" finds P0012 or R12: the only id whose trailing number is 12. */
+      if (i === undefined && digits) {
+        var hits = [];
+        S.records.forEach(function (r, k2) {
+          var m = /(\d+)$/.exec(r.record_id);
+          if (m && Number(m[1]) === Number(digits[1])) { hits.push(k2); }
+        });
+        if (hits.length === 1) { i = hits[0]; }
+      }
+    }
+    if (i === undefined) { setMsg('No paper ' + v + '.'); return 'missing'; }
     return requestNav(i, 'jump');
   }
 
@@ -728,7 +584,7 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
         } else {
           loadRecord(nx);
         }
-        if (S.exportStatus && !S.exportStatus.ok) { setMsg(S.exportStatus.message || 'xlsx not updated.'); }
+        if (S.exportStatus && !S.exportStatus.ok) { setMsg(S.exportStatus.message || 'export not updated.'); }
       } else {
         renderSaveInd('err', 'NOT saved');
         setMsg('Not saved: ' + ((r.data && r.data.error) ? String(r.data.error) : ('HTTP ' + r.status)));
@@ -780,37 +636,25 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
   /* ---------- overlays ---------- */
   function openFigure() {
     var rec = cur();
-    if (!rec || !rec.figure) { setMsg('No open-access figure: O opens the paper, P the PDF.'); return; }
+    if (!rec || !rec.figure) { setMsg('No figure: O opens the paper, P the PDF.'); return; }
     var fig = rec.figure;
     S.figureOpened = true;
-    txt($('figsrc'), figSourceText(rec));
+    txt($('figsrc'), rec.record_id);
     var img = $('figimg');
     var cap = $('figcaption');
     if (fig.caption) { setRich(cap, fig.caption); cap.classList.remove('hidden'); }
     else { cap.textContent = ''; cap.classList.add('hidden'); }
     $('figov').classList.remove('hidden');
-    var body = $('figbody');
-    var toCaption = function () {
-      if (fig.caption) { body.scrollTop = Math.max(0, cap.offsetTop - body.clientHeight * 0.7); return; }
-      var bb = fig.caption_bbox;
-      if (Array.isArray(bb) && bb.length >= 2 && img.naturalWidth) {
-        var scale = img.clientWidth / img.naturalWidth;
-        var y = Number(bb[1]) * (Number(fig.dpi) || 130) / 72 * scale + img.offsetTop;
-        body.scrollTop = Math.max(0, y - body.clientHeight * 0.65);
-      }
-    };
+    $('figbody').scrollTop = 0;
     var src = '/fig/' + encodeURIComponent(rec.record_id);
-    img.onload = toCaption;
     if (img.getAttribute('src') !== src) { img.setAttribute('src', src); }
-    else if (img.complete) { toCaption(); }
   }
   function closeFigure() { $('figov').classList.add('hidden'); }
   function toggleFigure() { if ($('figov').classList.contains('hidden')) { openFigure(); } else { closeFigure(); } }
   function openRules() { $('rules').classList.remove('hidden'); }
   function closeRules() { $('rules').classList.add('hidden'); }
-  function closeChipDetails() { $('chipdetails').classList.add('hidden'); }
   function anyOverlay() {
-    return !$('figov').classList.contains('hidden') || !$('rules').classList.contains('hidden') || !$('chipdetails').classList.contains('hidden');
+    return !$('figov').classList.contains('hidden') || !$('rules').classList.contains('hidden');
   }
 
   function openUrl(u, what) {
@@ -838,7 +682,7 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
     var rulesOpen = !$('rules').classList.contains('hidden');
     switch (a.type) {
       case 'escape':
-        if (anyOverlay()) { closeFigure(); closeRules(); closeChipDetails(); }
+        if (anyOverlay()) { closeFigure(); closeRules(); }
         else if (focusedInput) {
           if (focusedInput.id === 'jump') {
             focusedInput.value = '';
@@ -855,7 +699,7 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
           if (jumpTo(focusedInput.value) === 'warned') { return; }
           focusedInput.value = ''; focusedInput.blur(); return;
         }
-        if (anyOverlay()) { closeFigure(); closeRules(); closeChipDetails(); }
+        if (anyOverlay()) { closeFigure(); closeRules(); }
         if (S.saving) { return; }
         var vv = L.validate(S.st);
         if (!vv.ok) { setMsg(vv.message); return; }
@@ -863,7 +707,7 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
         save();
         return;
       case 'rule_card':
-        if (rulesOpen) { closeRules(); } else { closeFigure(); closeChipDetails(); openRules(); }
+        if (rulesOpen) { closeRules(); } else { closeFigure(); openRules(); }
         return;
       case 'scroll':
         var box = rulesOpen ? document.querySelector('#rules .ovbody') : (!$('figov').classList.contains('hidden') ? $('figbody') : $('abstract'));
@@ -875,9 +719,9 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
       case 'answer': case 'clear_last': case 'decide': case 'code':
         if (rulesOpen) { closeRules(); }
         act(a); return;
-      case 'focus_notes': closeFigure(); closeRules(); closeChipDetails(); $('notes').focus(); return;
+      case 'focus_notes': closeFigure(); closeRules(); $('notes').focus(); return;
       case 'open_paper': openUrl(cur() && paperUrl(cur()), 'paper'); return;
-      case 'open_pdf': openUrl(cur() && pdfUrl(cur()), 'open-access PDF'); return;
+      case 'open_pdf': openUrl(cur() && pdfUrl(cur()), 'PDF'); return;
       case 'figure': closeRules(); toggleFigure(); renderPanel(); return;
       case 'toggle_highlight': S.hl = !S.hl; renderText(); return;
       case 'prev': step(-1); return;
@@ -888,10 +732,6 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
   /* ---------- wiring ---------- */
   function wire() {
     document.addEventListener('keydown', onKey, true);
-    document.addEventListener('click', function (e) {
-      var box = $('chipdetails');
-      if (!box.classList.contains('hidden') && !box.contains(e.target)) { closeChipDetails(); }
-    });
     var qrows = document.querySelectorAll('.qrow');
     Array.prototype.forEach.call(qrows, function (row) {
       var qi = Number(row.getAttribute('data-q'));
@@ -958,7 +798,7 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
   function fatal(m) { var f = $('fatal'); txt(f, m); f.classList.remove('hidden'); }
 
   /* View parameters (read-only, for checks): ?hl=0 starts with highlighting off, ?fig=1 opens
-     Figure 1 when the record has one, ?probe=1 writes layout measurements to body[data-probe]. */
+     the figure when the record has one, ?probe=1 writes layout measurements to body[data-probe]. */
   function viewParams() {
     var q = {};
     String(location.search || '').replace(/^\?/, '').split('&').forEach(function (kv) {
@@ -994,12 +834,7 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
       if (!S.lexicon) { $('hllegend').textContent = 'Highlighting unavailable (lexicon not loaded).'; }
       if (r.status !== 200 || !r.data || !Array.isArray(r.data.records)) { fatal('Could not load the records (HTTP ' + r.status + ').'); return; }
       var recs = r.data.records.slice();
-      recs.sort(function (a, b) {
-        var ga = GROUP_RANK[a.group], gb = GROUP_RANK[b.group];
-        ga = ga === undefined ? 9 : ga; gb = gb === undefined ? 9 : gb;
-        if (ga !== gb) { return ga - gb; }
-        return a.record_id < b.record_id ? -1 : (a.record_id > b.record_id ? 1 : 0);
-      });
+      recs.sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
       S.records = recs;
       S.byId = {};
       recs.forEach(function (x, i) { S.byId[x.record_id] = i; });
@@ -1007,7 +842,11 @@ Spot-check sheet (from the file): judge each record as in normal screening (incl
       S.exportStatus = r.data.export || null;
       renderExport();
       if (r.data.banner) { var b = $('redbanner'); txt(b, String(r.data.banner)); b.classList.remove('hidden'); }
-      if (!recs.length) { fatal('The corpus has no records.'); return; }
+      if (r.data.source) {
+        document.title = 'Paper screening · ' + r.data.source;
+        txt($('sourceinfo'), r.data.source + (r.data.reviewer ? ' · reviewer: ' + r.data.reviewer : ''));
+      }
+      if (!recs.length) { fatal('The papers file has no papers.'); return; }
       var hid = decodeURIComponent(location.hash.slice(1));
       var start = S.byId[hid];
       if (start === undefined) {

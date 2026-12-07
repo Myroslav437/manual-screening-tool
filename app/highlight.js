@@ -1,4 +1,4 @@
-/* highlight.js: deterministic term highlighting (spec 7.10).
+/* highlight.js: deterministic term highlighting.
  * highlight(text, lexicon) -> safe HTML string.
  * The text is HTML-escaped segment by segment and every lexicon match is wrapped
  * in <mark>. Removing the <mark> tags and unescaping gives back exactly `text`.

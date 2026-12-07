@@ -1,8 +1,6 @@
-# Review data stays local: corpus, decisions and exported workbooks are not part of the tool.
 .venv/
 __pycache__/
 *.pyc
-/corpus/
-/state/
-/output/
-/notes/
+# Review folders the app creates next to a papers file (decisions and exported results)
+*_screening/
+*_screening_*/

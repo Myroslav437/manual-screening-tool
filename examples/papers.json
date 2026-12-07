@@ -1,0 +1,54 @@
+{
+  "papers": [
+    {
+      "id": "P001",
+      "title": "TempoLens: Interactive Visual Analytics for Explaining Recurrent Forecasting Models",
+      "abstract": "Recurrent neural networks are widely used for forecasting multivariate sensor data, but their predictions are hard to interpret. We present TempoLens, a visual analytics system that shows feature attribution over time steps and sensors in linked interactive views. Analysts can compare SHAP and saliency explanations, filter time windows and inspect counterfactual inputs. An expert case study with three energy analysts shows how the system helps them find spurious patterns learned by the model.",
+      "authors": ["Ada Example", "Ben Placeholder"],
+      "year": 2024,
+      "venue": "Journal of Fictional Visualization",
+      "type": "journal-article",
+      "doi": "10.5555/example.0001",
+      "keywords": ["visual analytics", "explainability", "time series", "LSTM"]
+    },
+    {
+      "id": "P002",
+      "title": "A Benchmark of Saliency Methods for Image Classifiers",
+      "abstract": "We compare eight saliency methods on three image classification networks and report faithfulness and stability metrics. Results are shown as static heat-map figures; no interactive tool is proposed.",
+      "authors": "Chen Sample; Dana Mock",
+      "year": "2023",
+      "venue": "Proceedings of the Imaginary Conference on Learning",
+      "type": "proceedings-article",
+      "doi": "10.5555/example.0002"
+    },
+    {
+      "id": "P003",
+      "title": "An Interactive Dashboard for Monitoring Hospital Sensor Streams",
+      "abstract": "We describe a dashboard that visualises temperature and occupancy sensor streams in hospital wards. Users can zoom into time ranges and compare wards. The system does not include any machine learning model.",
+      "authors": ["Eli Dummy"],
+      "year": 2022,
+      "venue": "Fictional Health Informatics Letters",
+      "url": "https://example.org/papers/p003"
+    },
+    {
+      "id": "P004",
+      "title": "Explaining Transformer Predictions on Electronic Health Records with Interactive Views",
+      "abstract": "Transformer models predict patient outcomes from sequences of visits in electronic health records. We introduce an interface that lets clinicians explore attention and attribution scores per visit and per code. A user study is planned for future work.",
+      "authors": ["Fay Invented", "Gus Notreal"],
+      "year": 2025,
+      "venue": "arXiv",
+      "type": "preprint",
+      "url": "https://example.org/papers/p004",
+      "pdf_url": "https://example.org/papers/p004.pdf"
+    },
+    {
+      "id": "P005",
+      "title": "Visual Exploration of Model Behaviour Across Training Runs",
+      "abstract": null,
+      "authors": ["Hana Madeup"],
+      "year": 2021,
+      "venue": "Workshop on Pretend Visualization",
+      "url": "https://example.org/papers/p005"
+    }
+  ]
+}

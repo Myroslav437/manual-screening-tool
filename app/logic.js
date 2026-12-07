@@ -1,8 +1,8 @@
-/* logic.js: screening rules (spec 3) and key map (spec 7.9).
+/* logic.js: screening rules and key map.
  * derive(answers) -> {decision, code, pending}
  * keyAction({code, shiftKey, ctrlKey, altKey, metaKey, inInput}) -> action | null
  * Pure functions; UMD (window.Logic and module.exports).
- * They only apply Milad's rules to the reviewer's own answers; nothing is suggested. */
+ * They only apply the screening rules to the reviewer's own answers; nothing is suggested. */
 (function (root, factory) {
   'use strict';
   var api = factory();
@@ -31,7 +31,7 @@
     return { decision: decision, code: code, pending: pending };
   }
 
-  /* The table of spec 3; stops at the first No. */
+  /* The rule table (see the rule card); stops at the first No. */
   function derive(answers) {
     var a = answers || {};
     var s1 = norm(a.S1), s2 = norm(a.S2), s3 = norm(a.S3);

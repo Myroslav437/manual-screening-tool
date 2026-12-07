@@ -1,4 +1,4 @@
-/* node tests/highlight.test.js : spec 7.10 and 7.12. Never prints corpus text. */
+/* node tests/highlight.test.js : term highlighting and the shipped lexicon. */
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
@@ -24,14 +24,14 @@ function roundTrip(text) {
   return unmark(out) === text && onlyMarkTags(out) && !/[<>]/.test(out.replace(/<\/?mark>/g, ''));
 }
 
-/* ---------- lexicon content (spec 7.10 table) ---------- */
-test('lexicon holds exactly the spec 7.10 terms', () => {
+/* ---------- lexicon content (the shipped default) ---------- */
+test('lexicon holds the default terms', () => {
   const exp = {
     'Block A': ['visual analytics', 'interactive visualization', 'visualization system', 'visual exploration'],
     'Block B': ['explainab*', 'interpretab*', 'attribution', 'saliency', 'SHAP', 'feature importance', 'explanation*'],
     'Block C': ['time series', 'time-series', 'temporal', 'sequential', 'multivariate', 'sensor*', 'electronic health record*', 'multimodal', 'multi-modal'],
     'Block D': ['deep learning', 'neural network*', 'recurrent', 'LSTM', 'transformer', 'machine learning'],
-    "Milad's wording": ['counterfactual*', 'interactive', 'dashboard', 'user study', 'expert case study', 'case study', 'user interface', 'interactive tool', 'EHR', 'event log*', 'forecasting']
+    'Screening question wording': ['counterfactual*', 'interactive', 'dashboard', 'user study', 'expert case study', 'case study', 'user interface', 'interactive tool', 'EHR', 'event log*', 'forecasting']
   };
   assert.deepStrictEqual(Object.fromEntries(LEX.groups.map((g) => [g.name, g.terms])), exp);
   assert.strictEqual(LEX.legend, 'Bold = search-query and protocol terms. A missing term is not evidence either way.');
@@ -101,36 +101,23 @@ test('the 3,000-character case and determinism', () => {
   assert.ok(roundTrip(t));
 });
 
-/* ---------- every title and abstract of the corpus ---------- */
-function corpusPath() {
-  const env = process.env.SOTA_CORPUS_DIR;
-  const cands = [];
-  if (env) cands.push(path.resolve(ROOT, env, 'corpus.json'));
-  cands.push(path.join(ROOT, 'corpus', 'corpus.json'));
-  cands.push(path.join(ROOT, 'tests', 'fixtures', 'corpus', 'corpus.json'));
-  return cands.find((p) => fs.existsSync(p));
-}
-
-test('round trip on every title, abstract and caption of the corpus', () => {
-  const p = corpusPath();
-  assert.ok(p, 'no corpus.json (real or fixture)');
-  const data = JSON.parse(fs.readFileSync(p, 'utf8'));
-  const recs = data.records || [];
+/* ---------- every title and abstract of the example papers ---------- */
+test('round trip on every title, abstract and keyword list of the example papers', () => {
+  const p = path.join(ROOT, 'examples', 'papers.json');
+  const recs = JSON.parse(fs.readFileSync(p, 'utf8')).papers;
   assert.ok(recs.length > 0);
   let checked = 0, bad = [];
   for (const r of recs) {
-    const items = [];
-    const f = r.fields || {};
-    for (const name of ['title', 'abstract']) if (f[name] && typeof f[name].value === 'string') items.push([name, f[name].value]);
-    if (r.figure && typeof r.figure.caption === 'string') items.push(['caption', r.figure.caption]);
-    for (const [name, text] of items) {
+    const kw = Array.isArray(r.keywords) ? r.keywords.join('; ') : r.keywords;
+    for (const [name, text] of [['title', r.title], ['abstract', r.abstract], ['keywords', kw]]) {
+      if (typeof text !== 'string') continue;
       checked++;
-      if (!roundTrip(text)) bad.push(r.record_id + ':' + name);
+      if (!roundTrip(text)) bad.push(r.id + ':' + name);
     }
   }
-  console.log(JSON.stringify({ corpus: path.relative(ROOT, p), records: recs.length, texts_checked: checked, failures: bad.length }));
   assert.deepStrictEqual(bad, []);
   assert.ok(checked >= recs.length);
+  assert.ok(marks(H.highlight(recs[0].abstract, LEX)).length > 3, 'example abstract has highlighted terms');
 });
 
 console.log(JSON.stringify({ suite: 'highlight', passed, failed }));

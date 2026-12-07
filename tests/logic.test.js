@@ -1,4 +1,4 @@
-/* node tests/logic.test.js : rules of spec 3, key map of spec 7.9, panel state, rule card. */
+/* node tests/logic.test.js : screening rules, key map, panel state, rule card. */
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
@@ -11,7 +11,7 @@ function test(name, fn) {
   catch (e) { failed++; console.log('FAIL ' + name + ': ' + (e && e.message)); }
 }
 
-/* ---------- derive: independent restatement of the spec 3 table ---------- */
+/* ---------- derive: independent restatement of the rule table ---------- */
 function expected(s1, s2, s3) {
   const answered = [s1, s2, s3];
   // rows in table order; first matching row wins
@@ -258,28 +258,17 @@ test('state: fromSaved restores and sanitises; apply never mutates its input', (
   assert.ok(!L.sameState(s, L.emptyState()));
 });
 
-/* ---------- rule card: Appendix A verbatim ---------- */
-test('rule card holds Appendix A verbatim', () => {
-  const spec = path.join(__dirname, '..', '..', 'prompts', 'SOTA_screening_agent_prompt.md');
+/* ---------- rule card: plain text, and the codes match logic.js ---------- */
+test('rule card is plain text and names every code', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
   const m = page.match(/<div id="ruletext">([\s\S]*?)<\/div>/);
   assert.ok(m, 'ruletext element');
-  const shown = m[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
   assert.ok(!/<[a-z!]/i.test(m[1]), 'plain text only');
-  if (!fs.existsSync(spec)) { console.log('SKIP rule card comparison: spec file not found'); return; }
-  const lines = fs.readFileSync(spec, 'utf8').split(/\r?\n/);
-  const i = lines.findIndex((l) => l.startsWith('## Appendix A'));
-  assert.ok(i >= 0);
-  const body = [];
-  for (const l of lines.slice(i + 1)) {
-    if (l.startsWith('>')) body.push(l.startsWith('> ') ? l.slice(2) : l.slice(1));
-    else if (body.length && l.trim() === '') break;
-  }
-  assert.strictEqual(shown, body.join('\n').replace(/^\n+|\n+$/g, ''));
+  for (const c of L.CODES) assert.ok(m[1].includes(c + ' ' + L.CODE_LABELS[c]), c);
 });
 
-/* ---------- the page uses only the spec 5.3 API ---------- */
-test('page talks only to the spec API and loads no remote resources', () => {
+/* ---------- the page uses only the server API ---------- */
+test('page talks only to the server API and loads no remote resources', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
   const paths = page.match(/['"]\/(api|app|fig)\/[^'"]*['"]/g) || [];
   const allowed = new Set(['"/app/logic.js"', '"/app/highlight.js"', "'/app/lexicon.json'", "'/api/records'", "'/api/decision'", "'/api/export'", "'/fig/'"]);
